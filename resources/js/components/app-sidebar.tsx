@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler } from 'lucide-react';
+import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler, ChartNoAxesColumnIncreasing, Bell } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -25,6 +25,14 @@ const mainNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage().props as { auth: { user: { role?: string } } };
+    const consumerItems: NavItem[] = auth.user?.role === 'consumer'
+        ? [
+            { title: 'My Dashboard', href: '/consumer/dashboard', icon: LayoutGrid },
+            { title: 'My Bills', href: '/consumer/bills', icon: ReceiptText },
+            { title: 'Consumption', href: '/consumer/consumption', icon: ChartNoAxesColumnIncreasing },
+            { title: 'Confirmations', href: '/consumer/confirmations', icon: ScrollText },
+        ]
+        : [];
     const waterOperationsItems: NavItem[] = ['super_admin', 'staff'].includes(auth.user?.role ?? '')
         ? [
             { title: 'Consumers', href: '/consumers', icon: Users },
@@ -65,7 +73,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={[...mainNavItems, ...waterOperationsItems, ...superAdminItems]} />
+                <NavMain items={[...mainNavItems, ...consumerItems, ...waterOperationsItems, ...superAdminItems]} />
             </SidebarContent>
 
             <SidebarFooter>

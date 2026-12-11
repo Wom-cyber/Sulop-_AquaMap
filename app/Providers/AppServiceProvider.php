@@ -7,12 +7,14 @@ use App\Models\Bill;
 use App\Models\BillingPeriod;
 use App\Models\ConsumerClassification;
 use App\Models\MeterReading;
+use App\Models\PaymentProof;
 use App\Models\Purok;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\WaterRate;
 use App\Policies\BillPolicy;
 use App\Policies\MeterReadingPolicy;
+use App\Policies\PaymentProofPolicy;
 use App\Policies\SuperAdminPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -46,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SystemSetting::class, SuperAdminPolicy::class);
         Gate::policy(MeterReading::class, MeterReadingPolicy::class);
         Gate::policy(Bill::class, BillPolicy::class);
+        Gate::policy(PaymentProof::class, PaymentProofPolicy::class);
     }
 
     /**

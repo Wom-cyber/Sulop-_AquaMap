@@ -10,9 +10,11 @@ use App\Http\Controllers\Admin\WaterRateController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
+use App\Http\Controllers\ConsumerPortalController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicHouseholdController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +40,22 @@ Route::middleware('auth')->group(function () {
 
 Route::get('qr/{token}', [PublicHouseholdController::class, 'show'])
     ->name('household.public');
+
+Route::middleware(['auth', 'verified', 'password.changed', 'role:consumer'])
+    ->prefix('consumer')
+    ->name('consumer.')
+    ->group(function () {
+        Route::get('dashboard', [ConsumerPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('bills', [ConsumerPortalController::class, 'bills'])->name('bills.index');
+        Route::get('bills/{bill}', [ConsumerPortalController::class, 'showBill'])->name('bills.show');
+        Route::post('bills/{bill}/proof', [PaymentProofController::class, 'store'])->name('bills.proof');
+        Route::get('consumption', [ConsumerPortalController::class, 'consumption'])->name('consumption');
+        Route::get('confirmations', [ConsumerPortalController::class, 'confirmations'])->name('confirmations');
+    });
+
+Route::middleware(['auth', 'verified', 'password.changed'])
+    ->get('payment-proofs/{paymentProof}/file', [PaymentProofController::class, 'file'])
+    ->name('payment-proofs.file');
 
 Route::middleware(['auth', 'verified', 'password.changed'])
     ->group(function () {

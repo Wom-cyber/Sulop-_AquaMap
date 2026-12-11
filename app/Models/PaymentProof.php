@@ -26,4 +26,9 @@ class PaymentProof extends Model
     {
         return $this->belongsTo(Bill::class);
     }
+
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
 }
