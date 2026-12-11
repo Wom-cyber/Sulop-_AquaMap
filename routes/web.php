@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BillingPeriodController;
+use App\Http\Controllers\Admin\ClassificationController;
+use App\Http\Controllers\Admin\ReferenceController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WaterRateController;
 use App\Http\Controllers\ConsumerPasswordResetController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,5 +29,40 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:update,consumer')
         ->name('consumers.reset-password');
 });
+
+Route::middleware(['auth', 'verified', 'password.changed', 'two-factor.enabled', 'role:super_admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+        Route::get('classifications', [ClassificationController::class, 'index'])->name('classifications.index');
+        Route::post('classifications', [ClassificationController::class, 'store'])->name('classifications.store');
+        Route::patch('classifications/{classification}', [ClassificationController::class, 'update'])->name('classifications.update');
+        Route::delete('classifications/{classification}', [ClassificationController::class, 'destroy'])->name('classifications.destroy');
+
+        Route::get('water-rates', [WaterRateController::class, 'index'])->name('water-rates.index');
+        Route::post('water-rates', [WaterRateController::class, 'store'])->name('water-rates.store');
+        Route::patch('water-rates/{waterRate}', [WaterRateController::class, 'update'])->name('water-rates.update');
+        Route::delete('water-rates/{waterRate}', [WaterRateController::class, 'destroy'])->name('water-rates.destroy');
+
+        Route::get('billing-periods', [BillingPeriodController::class, 'index'])->name('billing-periods.index');
+        Route::post('billing-periods', [BillingPeriodController::class, 'store'])->name('billing-periods.store');
+        Route::patch('billing-periods/{billingPeriod}', [BillingPeriodController::class, 'update'])->name('billing-periods.update');
+        Route::delete('billing-periods/{billingPeriod}', [BillingPeriodController::class, 'destroy'])->name('billing-periods.destroy');
+
+        Route::get('reference-data', [ReferenceController::class, 'index'])->name('reference.index');
+        Route::post('reference-data', [ReferenceController::class, 'store'])->name('reference.store');
+        Route::patch('reference-data', [ReferenceController::class, 'update'])->name('reference.update');
+        Route::delete('reference-data/{type}/{id}', [ReferenceController::class, 'destroy'])->name('reference.destroy');
+
+        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::patch('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+    });
 
 require __DIR__.'/settings.php';

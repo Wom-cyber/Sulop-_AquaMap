@@ -2,9 +2,18 @@
 
 namespace App\Providers;
 
+use App\Models\Barangay;
+use App\Models\BillingPeriod;
+use App\Models\ConsumerClassification;
+use App\Models\Purok;
+use App\Models\SystemSetting;
+use App\Models\User;
+use App\Models\WaterRate;
+use App\Policies\SuperAdminPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        Gate::policy(User::class, SuperAdminPolicy::class);
+        Gate::policy(ConsumerClassification::class, SuperAdminPolicy::class);
+        Gate::policy(WaterRate::class, SuperAdminPolicy::class);
+        Gate::policy(BillingPeriod::class, SuperAdminPolicy::class);
+        Gate::policy(Barangay::class, SuperAdminPolicy::class);
+        Gate::policy(Purok::class, SuperAdminPolicy::class);
+        Gate::policy(SystemSetting::class, SuperAdminPolicy::class);
     }
 
     /**

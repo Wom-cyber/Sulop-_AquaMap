@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -24,6 +24,19 @@ const mainNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props as { auth: { user: { role?: string } } };
+    const superAdminItems: NavItem[] = auth.user?.role === 'super_admin'
+        ? [
+            { title: 'Users & Roles', href: '/admin/users', icon: Users },
+            { title: 'Classifications', href: '/admin/classifications', icon: Tags },
+            { title: 'Water Rates', href: '/admin/water-rates', icon: Droplets },
+            { title: 'Billing Periods', href: '/admin/billing-periods', icon: CalendarDays },
+            { title: 'Reference Data', href: '/admin/reference-data', icon: MapPin },
+            { title: 'Security & Status', href: '/admin/settings', icon: Settings },
+            { title: 'Audit Logs', href: '/admin/audit-logs', icon: ScrollText },
+        ]
+        : [];
+
     return (
         <Sidebar
             collapsible="icon"
@@ -43,7 +56,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={[...mainNavItems, ...superAdminItems]} />
             </SidebarContent>
 
             <SidebarFooter>
