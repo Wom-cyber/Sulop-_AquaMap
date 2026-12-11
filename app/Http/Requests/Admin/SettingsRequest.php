@@ -30,6 +30,7 @@ class SettingsRequest extends FormRequest
             'max_login_attempts' => ['required', 'integer', 'min:1', 'max:30'],
             'session_timeout_minutes' => ['required', 'integer', 'min:5', 'max:1440'],
             'high_consumption_cubic_meters' => ['required', 'numeric', 'min:1'],
+            'email_notifications_enabled' => ['sometimes', 'in:0,1'],
         ];
     }
 }

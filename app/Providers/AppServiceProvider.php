@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Announcement;
 use App\Models\Barangay;
 use App\Models\Bill;
 use App\Models\BillingPeriod;
@@ -10,13 +11,16 @@ use App\Models\GcashPayment;
 use App\Models\MeterReading;
 use App\Models\PaymentProof;
 use App\Models\Purok;
+use App\Models\ServiceRequest;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\WaterRate;
+use App\Policies\AnnouncementPolicy;
 use App\Policies\BillPolicy;
 use App\Policies\GcashPaymentPolicy;
 use App\Policies\MeterReadingPolicy;
 use App\Policies\PaymentProofPolicy;
+use App\Policies\ServiceRequestPolicy;
 use App\Policies\SuperAdminPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -52,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Bill::class, BillPolicy::class);
         Gate::policy(PaymentProof::class, PaymentProofPolicy::class);
         Gate::policy(GcashPayment::class, GcashPaymentPolicy::class);
+        Gate::policy(ServiceRequest::class, ServiceRequestPolicy::class);
+        Gate::policy(Announcement::class, AnnouncementPolicy::class);
     }
 
     /**

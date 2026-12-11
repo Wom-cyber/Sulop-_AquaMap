@@ -88,6 +88,7 @@ class ReferenceDataSeeder extends Seeder
             'sulop_default_latitude' => ['6.3039', 'map'],
             'sulop_default_longitude' => ['125.3278', 'map'],
             'high_consumption_cubic_meters' => ['100', 'billing'],
+            'email_notifications_enabled' => ['0', 'notifications'],
         ];
 
         foreach ($settings as $key => [$value, $group]) {

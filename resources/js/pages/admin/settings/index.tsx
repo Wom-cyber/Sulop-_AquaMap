@@ -14,6 +14,7 @@ export default function SettingsIndex({ settings }: { settings: SettingValues })
         ['max_login_attempts', 'Maximum login attempts'],
         ['session_timeout_minutes', 'Session timeout (minutes)'],
         ['high_consumption_cubic_meters', 'High consumption threshold (m³)'],
+        ['email_notifications_enabled', 'Email notifications enabled (1 = yes, 0 = no)'],
     ] as const;
 
     return (

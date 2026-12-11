@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ReferenceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WaterRateController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
@@ -15,11 +16,13 @@ use App\Http\Controllers\GcashImportController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OverdueNoticeController;
 use App\Http\Controllers\PaymentConfirmationController;
 use App\Http\Controllers\PaymentMapController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicHouseholdController;
+use App\Http\Controllers\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -55,6 +58,11 @@ Route::middleware(['auth', 'verified', 'password.changed', 'role:consumer'])
         Route::post('bills/{bill}/proof', [PaymentProofController::class, 'store'])->name('bills.proof');
         Route::get('consumption', [ConsumerPortalController::class, 'consumption'])->name('consumption');
         Route::get('confirmations', [ConsumerPortalController::class, 'confirmations'])->name('confirmations');
+        Route::get('service-requests', [ServiceRequestController::class, 'index'])->name('service-requests');
+        Route::post('service-requests', [ServiceRequestController::class, 'store'])->name('service-requests.store');
+        Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements');
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
+        Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     });
 
 Route::middleware(['auth', 'verified', 'password.changed'])
@@ -105,6 +113,14 @@ Route::middleware(['auth', 'verified', 'password.changed'])
                 ->name('payment-map.index');
             Route::get('overdue-notices', [OverdueNoticeController::class, 'index'])
                 ->name('overdue-notices.index');
+            Route::get('service-requests', [ServiceRequestController::class, 'index'])
+                ->name('service-requests.staff');
+            Route::patch('service-requests/{serviceRequest}', [ServiceRequestController::class, 'update'])
+                ->name('service-requests.update');
+            Route::get('announcements/manage', [AnnouncementController::class, 'index'])
+                ->name('announcements.manage');
+            Route::post('announcements', [AnnouncementController::class, 'store'])
+                ->name('announcements.store');
         });
     });
 

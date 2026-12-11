@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler, ChartNoAxesColumnIncreasing, Import, Map, TriangleAlert } from 'lucide-react';
+import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler, ChartNoAxesColumnIncreasing, Import, Map, TriangleAlert, Wrench, Megaphone, Bell } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -31,6 +31,9 @@ export function AppSidebar() {
             { title: 'My Bills', href: '/consumer/bills', icon: ReceiptText },
             { title: 'Consumption', href: '/consumer/consumption', icon: ChartNoAxesColumnIncreasing },
             { title: 'Confirmations', href: '/consumer/confirmations', icon: ScrollText },
+            { title: 'Service Requests', href: '/consumer/service-requests', icon: Wrench },
+            { title: 'Announcements', href: '/consumer/announcements', icon: Megaphone },
+            { title: 'Notifications', href: '/consumer/notifications', icon: Bell },
         ]
         : [];
     const waterOperationsItems: NavItem[] = ['super_admin', 'staff'].includes(auth.user?.role ?? '')
@@ -43,6 +46,8 @@ export function AppSidebar() {
             { title: 'GCash Import', href: '/gcash-import', icon: Import },
             { title: 'Payment Map', href: '/payment-map', icon: Map },
             { title: 'Overdue Notices', href: '/overdue-notices', icon: TriangleAlert },
+            { title: 'Service Requests', href: '/service-requests', icon: Wrench },
+            { title: 'Announcements', href: '/announcements/manage', icon: Megaphone },
         ]
         : [];
     const superAdminItems: NavItem[] = auth.user?.role === 'super_admin'
