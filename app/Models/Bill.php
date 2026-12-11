@@ -57,4 +57,9 @@ class Bill extends Model
     {
         return $this->hasOne(ElectronicConfirmation::class);
     }
+
+    public function gcashPayments(): HasMany
+    {
+        return $this->hasMany(GcashPayment::class);
+    }
 }

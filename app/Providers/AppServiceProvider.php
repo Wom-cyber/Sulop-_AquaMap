@@ -11,6 +11,7 @@ use App\Models\GcashPayment;
 use App\Models\MeterReading;
 use App\Models\PaymentProof;
 use App\Models\Purok;
+use App\Models\Report;
 use App\Models\ServiceRequest;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -20,6 +21,7 @@ use App\Policies\BillPolicy;
 use App\Policies\GcashPaymentPolicy;
 use App\Policies\MeterReadingPolicy;
 use App\Policies\PaymentProofPolicy;
+use App\Policies\ReportPolicy;
 use App\Policies\ServiceRequestPolicy;
 use App\Policies\SuperAdminPolicy;
 use Carbon\CarbonImmutable;
@@ -58,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(GcashPayment::class, GcashPaymentPolicy::class);
         Gate::policy(ServiceRequest::class, ServiceRequestPolicy::class);
         Gate::policy(Announcement::class, AnnouncementPolicy::class);
+        Gate::policy(Report::class, ReportPolicy::class);
     }
 
     /**
