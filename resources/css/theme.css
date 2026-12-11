@@ -1,0 +1,42 @@
+:root {
+    --sulop-off-white: #FAF8F3;
+    --sulop-body-text: #1F2937;
+    --sulop-red-50: #FEF3F2;
+    --sulop-red-100: #FDE7E5;
+    --sulop-red-200: #FAC8C4;
+    --sulop-red-300: #F39F99;
+    --sulop-red-400: #E56D64;
+    --sulop-red-500: #B3261E;
+    --sulop-red-600: #992017;
+    --sulop-red-700: #7D1A14;
+    --sulop-red-800: #61140F;
+    --sulop-red-900: #460E0A;
+
+    --sulop-green-50: #EEF8F1;
+    --sulop-green-100: #DAF0DF;
+    --sulop-green-200: #B5DFC1;
+    --sulop-green-300: #82C693;
+    --sulop-green-400: #4FAA66;
+    --sulop-green-500: #1E7B3A;
+    --sulop-green-600: #17672F;
+    --sulop-green-700: #125228;
+    --sulop-green-800: #0D3D1E;
+    --sulop-green-900: #082915;
+
+    --sulop-gold-50: #FFF9E5;
+    --sulop-gold-100: #FFF2CC;
+    --sulop-gold-200: #FFE599;
+    --sulop-gold-300: #F0CB55;
+    --sulop-gold-400: #D4A017;
+    --sulop-gold-500: #D4A017;
+    --sulop-gold-600: #B08312;
+    --sulop-gold-700: #8C680E;
+    --sulop-gold-800: #694E0A;
+    --sulop-gold-900: #463407;
+
+    --map-paid: #16A34A;
+    --map-pending: #F59E0B;
+    --map-unpaid: #DC2626;
+    --map-warning: #EA580C;
+    --map-disconnection: #7F1D1D;
+}
