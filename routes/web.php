@@ -22,6 +22,7 @@ use App\Http\Controllers\PaymentConfirmationController;
 use App\Http\Controllers\PaymentMapController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicHouseholdController;
+use App\Http\Controllers\RiskPredictionController;
 use App\Http\Controllers\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -121,6 +122,10 @@ Route::middleware(['auth', 'verified', 'password.changed'])
                 ->name('announcements.manage');
             Route::post('announcements', [AnnouncementController::class, 'store'])
                 ->name('announcements.store');
+            Route::get('households-at-risk', [RiskPredictionController::class, 'index'])
+                ->name('households-at-risk.index');
+            Route::post('households-at-risk/{prediction}/remind', [RiskPredictionController::class, 'remind'])
+                ->name('households-at-risk.remind');
         });
     });
 
