@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ConsumerFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Consumer extends Model
+{
+    /** @use HasFactory<ConsumerFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id', 'account_number', 'first_name', 'middle_name', 'last_name',
+        'phone', 'classification_id', 'account_status', 'activated_at',
+    ];
+
+    protected function casts(): array
+    {
+        return ['activated_at' => 'datetime'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function classification(): BelongsTo
+    {
+        return $this->belongsTo(ConsumerClassification::class, 'classification_id');
+    }
+
+    public function households(): HasMany
+    {
+        return $this->hasMany(Household::class);
+    }
+}
