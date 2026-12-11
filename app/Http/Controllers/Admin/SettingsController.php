@@ -23,6 +23,7 @@ class SettingsController extends Controller
             'tolerance_gcash_amount',
             'max_login_attempts',
             'session_timeout_minutes',
+            'high_consumption_cubic_meters',
         ];
 
         $settings = SystemSetting::query()->whereIn('key', $keys)->pluck('value', 'key');

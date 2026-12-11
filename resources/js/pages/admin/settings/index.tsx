@@ -13,6 +13,7 @@ export default function SettingsIndex({ settings }: { settings: SettingValues })
         ['tolerance_gcash_amount', 'Imported amount tolerance'],
         ['max_login_attempts', 'Maximum login attempts'],
         ['session_timeout_minutes', 'Session timeout (minutes)'],
+        ['high_consumption_cubic_meters', 'High consumption threshold (m³)'],
     ] as const;
 
     return (

@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin\ReferenceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WaterRateController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
+use App\Http\Controllers\MeterReadingController;
 use App\Http\Controllers\PublicHouseholdController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +61,14 @@ Route::middleware(['auth', 'verified', 'password.changed'])
                 ->name('imports.households.template');
             Route::get('imports/households/error-report', [HouseholdImportController::class, 'errorReport'])
                 ->name('imports.households.error-report');
+            Route::get('meter-readings', [MeterReadingController::class, 'index'])
+                ->name('meter-readings.index');
+            Route::post('meter-readings', [MeterReadingController::class, 'store'])
+                ->name('meter-readings.store');
+            Route::get('billing', [BillingController::class, 'index'])
+                ->name('billing.index');
+            Route::post('billing/generate', [BillingController::class, 'generate'])
+                ->name('billing.generate');
         });
     });
 

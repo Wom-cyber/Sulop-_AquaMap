@@ -69,6 +69,7 @@ class SuperAdminTest extends TestCase
                 'tolerance_gcash_amount' => 15,
                 'max_login_attempts' => 5,
                 'session_timeout_minutes' => 90,
+                'high_consumption_cubic_meters' => 100,
             ])
             ->assertRedirect();
 
