@@ -12,3 +12,15 @@ Schedule::command('aquamap:recompute-statuses')
     ->dailyAt('01:00')
     ->timezone('Asia/Manila')
     ->withoutOverlapping();
+
+Schedule::command('backup:clean')
+    ->dailyAt('01:30')
+    ->timezone('Asia/Manila')
+    ->environments(['production'])
+    ->withoutOverlapping();
+
+Schedule::command('backup:run')
+    ->dailyAt('02:00')
+    ->timezone('Asia/Manila')
+    ->environments(['production'])
+    ->withoutOverlapping();

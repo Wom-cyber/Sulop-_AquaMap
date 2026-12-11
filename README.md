@@ -1,12 +1,12 @@
 # Sulop AquaMap
 
-Sulop AquaMap is a Laravel 11 + React/Inertia water billing and GCash payment verification system for the Municipality of Sulop.
+Sulop AquaMap is a Laravel + React/Inertia water billing and GCash payment verification system for the Municipality of Sulop.
 
 ## Phase 1 setup
 
 Requirements:
 
-- PHP 8.2 or newer
+- PHP 8.3 or newer
 - Composer
 - Node.js 20 or newer
 - MySQL 8
@@ -30,6 +30,20 @@ php artisan serve
 
 Open `http://127.0.0.1:8000`.
 
-## Project phases
+## Documentation
 
-This repository is being implemented in 14 phases. Phase 1 provides the project foundation, Sulop branding, base role shell, and build-ready theme. Database and business modules begin in the next phase.
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
+- [User manual outline](docs/USER_MANUAL_OUTLINE.md)
+- [Developer guide](docs/DEVELOPER_GUIDE.md)
+- [Test and evaluation report](docs/TEST_EVALUATION_REPORT.md)
+- [Machine learning pipeline](ml/README.md)
+
+## Production deployment
+
+Use the [deployment guide](docs/DEPLOYMENT_GUIDE.md) before deploying. It covers
+shared hosting, VPS setup, HTTPS, scheduler/queue processes, database backups,
+and Python ML setup.
+
+> The current repository uses Laravel 13. The approved concept specifies
+> Laravel 11. If the panel requires Laravel 11, downgrade and retest before
+> production.
