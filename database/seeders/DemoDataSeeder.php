@@ -15,23 +15,25 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create([
+        $superAdmin = User::factory()->create([
             'name' => 'Sulop Super Admin',
             'email' => 'superadmin@sulop.local',
             'password' => Hash::make('Password123!'),
             'role' => 'super_admin',
         ]);
+        $superAdmin->assignRole('super_admin');
 
         foreach ([
             'Water Staff One' => 'staff1@sulop.local',
             'Water Staff Two' => 'staff2@sulop.local',
         ] as $name => $email) {
-            User::factory()->create([
+            $staff = User::factory()->create([
                 'name' => $name,
                 'email' => $email,
                 'password' => Hash::make('Password123!'),
                 'role' => 'staff',
             ]);
+            $staff->assignRole('staff');
         }
 
         $barangays = Barangay::with('puroks')->get();
@@ -48,6 +50,7 @@ class DemoDataSeeder extends Seeder
                 'password' => Hash::make('Password123!'),
                 'role' => 'consumer',
             ]);
+            $user->assignRole('consumer');
 
             $consumer = Consumer::create([
                 'user_id' => $user->id,

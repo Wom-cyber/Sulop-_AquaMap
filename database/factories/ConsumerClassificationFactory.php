@@ -18,7 +18,9 @@ class ConsumerClassificationFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->unique()->randomElement(['Residential', 'Commercial', 'Industrial', 'Institutional']),
+            'slug' => fake()->unique()->slug(),
+            'is_active' => true,
         ];
     }
 }
