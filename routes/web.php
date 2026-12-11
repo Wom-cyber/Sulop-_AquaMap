@@ -11,9 +11,11 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
 use App\Http\Controllers\ConsumerPortalController;
+use App\Http\Controllers\GcashImportController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\PaymentConfirmationController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicHouseholdController;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +58,16 @@ Route::middleware(['auth', 'verified', 'password.changed', 'role:consumer'])
 Route::middleware(['auth', 'verified', 'password.changed'])
     ->get('payment-proofs/{paymentProof}/file', [PaymentProofController::class, 'file'])
     ->name('payment-proofs.file');
+
+Route::middleware(['auth', 'verified', 'password.changed', 'two-factor.enabled'])
+    ->middleware('role:super_admin|staff')
+    ->group(function () {
+        Route::get('gcash-import', [GcashImportController::class, 'index'])->name('gcash-import.index');
+        Route::post('gcash-import', [GcashImportController::class, 'import'])->name('gcash-import.import');
+        Route::post('gcash-confirm', [PaymentConfirmationController::class, 'confirm'])->name('gcash-confirm.confirm');
+        Route::get('payment-confirmations/{confirmation}/download', [PaymentConfirmationController::class, 'download'])
+            ->name('payment-confirmations.download');
+    });
 
 Route::middleware(['auth', 'verified', 'password.changed'])
     ->group(function () {

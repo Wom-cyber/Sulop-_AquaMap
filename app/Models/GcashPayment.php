@@ -14,7 +14,7 @@ class GcashPayment extends Model
 
     protected $fillable = [
         'reference_number', 'amount', 'payment_date', 'match_status',
-        'bill_id', 'source_data', 'gcash_imported_at',
+        'bill_id', 'source_data', 'gcash_imported_at', 'staff_confirmed_at',
     ];
 
     protected function casts(): array
@@ -24,6 +24,7 @@ class GcashPayment extends Model
             'payment_date' => 'datetime',
             'source_data' => 'array',
             'gcash_imported_at' => 'datetime',
+            'staff_confirmed_at' => 'datetime',
         ];
     }
 
