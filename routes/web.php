@@ -7,7 +7,11 @@ use App\Http\Controllers\Admin\ReferenceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WaterRateController;
+use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
+use App\Http\Controllers\HouseholdController;
+use App\Http\Controllers\HouseholdImportController;
+use App\Http\Controllers\PublicHouseholdController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -29,6 +33,34 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:update,consumer')
         ->name('consumers.reset-password');
 });
+
+Route::get('qr/{token}', [PublicHouseholdController::class, 'show'])
+    ->name('household.public');
+
+Route::middleware(['auth', 'verified', 'password.changed'])
+    ->group(function () {
+        Route::middleware('role:super_admin|staff')->group(function () {
+            Route::resource('consumers', ConsumerController::class)->except(['create', 'show', 'edit']);
+            Route::resource('households', HouseholdController::class)->except(['create', 'show', 'edit']);
+
+            Route::get('households/{household}/qr', [PublicHouseholdController::class, 'qr'])
+                ->name('households.qr');
+
+            Route::get('households/print/{barangay}', [HouseholdController::class, 'printByBarangay'])
+                ->name('households.print');
+
+            Route::get('imports/households', [HouseholdImportController::class, 'index'])
+                ->name('imports.households.index');
+            Route::post('imports/households/preview', [HouseholdImportController::class, 'preview'])
+                ->name('imports.households.preview');
+            Route::post('imports/households/import', [HouseholdImportController::class, 'import'])
+                ->name('imports.households.import');
+            Route::get('imports/households/template', [HouseholdImportController::class, 'template'])
+                ->name('imports.households.template');
+            Route::get('imports/households/error-report', [HouseholdImportController::class, 'errorReport'])
+                ->name('imports.households.error-report');
+        });
+    });
 
 Route::middleware(['auth', 'verified', 'password.changed', 'two-factor.enabled', 'role:super_admin'])
     ->prefix('admin')
