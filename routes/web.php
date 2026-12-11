@@ -15,7 +15,9 @@ use App\Http\Controllers\GcashImportController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\OverdueNoticeController;
 use App\Http\Controllers\PaymentConfirmationController;
+use App\Http\Controllers\PaymentMapController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicHouseholdController;
 use Illuminate\Support\Facades\Route;
@@ -99,6 +101,10 @@ Route::middleware(['auth', 'verified', 'password.changed'])
                 ->name('billing.index');
             Route::post('billing/generate', [BillingController::class, 'generate'])
                 ->name('billing.generate');
+            Route::get('payment-map', [PaymentMapController::class, 'index'])
+                ->name('payment-map.index');
+            Route::get('overdue-notices', [OverdueNoticeController::class, 'index'])
+                ->name('overdue-notices.index');
         });
     });
 

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler, ChartNoAxesColumnIncreasing, Import } from 'lucide-react';
+import { LayoutGrid, Users, Tags, Droplets, CalendarDays, MapPin, Settings, ScrollText, House, Gauge, ReceiptText, Ruler, ChartNoAxesColumnIncreasing, Import, Map, TriangleAlert } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -41,6 +41,8 @@ export function AppSidebar() {
             { title: 'Meter Readings', href: '/meter-readings', icon: Ruler },
             { title: 'Billing', href: '/billing', icon: ReceiptText },
             { title: 'GCash Import', href: '/gcash-import', icon: Import },
+            { title: 'Payment Map', href: '/payment-map', icon: Map },
+            { title: 'Overdue Notices', href: '/overdue-notices', icon: TriangleAlert },
         ]
         : [];
     const superAdminItems: NavItem[] = auth.user?.role === 'super_admin'
