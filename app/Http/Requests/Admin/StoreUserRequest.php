@@ -28,7 +28,6 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:12'],
             'role' => ['required', Rule::in(['super_admin', 'staff', 'consumer'])],
-            'totp_code' => ['required', 'digits:6'],
         ];
     }
 }

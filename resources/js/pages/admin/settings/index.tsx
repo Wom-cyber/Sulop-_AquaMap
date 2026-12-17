@@ -2,6 +2,8 @@ import { Form, Head } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/page-header';
+import { Card } from '@/components/ui/card';
 
 type SettingValues = Record<string, string>;
 
@@ -20,13 +22,13 @@ export default function SettingsIndex({ settings }: { settings: SettingValues })
     return (
         <div className="space-y-6 p-4">
             <Head title="Status and Security Settings" />
-            <h1 className="text-2xl font-bold text-sulop-red-500">Status and Security Settings</h1>
-            <Form action="/admin/settings" method="patch" className="grid gap-4 rounded-lg border-t-4 border-sulop-gold-400 bg-white p-5 md:grid-cols-2 dark:bg-gray-900">
-                {({ errors, processing }) => <>
+            <PageHeader title="Status and Security Settings" description="Set overdue thresholds, security limits, and operational settings." />
+            <Form action="/admin/settings" method="patch">
+                {({ errors, processing }) => <Card className="grid gap-4 p-5 md:grid-cols-2">
                     {fields.map(([key, label]) => <div key={key}><Label>{label}</Label><Input name={key} defaultValue={settings[key] ?? ''} required /></div>)}
                     <Button disabled={processing} className="md:col-span-2 bg-sulop-green-500 text-white">Save settings</Button>
                     {Object.values(errors).map((error) => <p key={error} className="text-sm text-red-600">{error}</p>)}
-                </>}
+                </Card>}
             </Form>
         </div>
     );

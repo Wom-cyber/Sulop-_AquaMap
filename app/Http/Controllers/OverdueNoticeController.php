@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Household;
 use App\Models\OverdueNotice;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\Response as InertiaResponse;
 
 class OverdueNoticeController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): InertiaResponse
     {
         Gate::authorize('viewAny', Household::class);
 
@@ -31,6 +32,16 @@ class OverdueNoticeController extends Controller
                 ->limit(100)
                 ->get(),
             'filterStatus' => $status,
+        ]);
+    }
+
+    public function print(OverdueNotice $notice): HttpResponse
+    {
+        Gate::authorize('viewAny', Household::class);
+        $notice->load(['household.consumer.user', 'household.barangay']);
+
+        return response()->view('overdue-notice', [
+            'notice' => $notice,
         ]);
     }
 }

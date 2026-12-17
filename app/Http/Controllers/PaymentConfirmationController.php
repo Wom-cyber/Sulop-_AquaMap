@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\SensitiveTotpException;
 use App\Http\Requests\ConfirmGcashPaymentRequest;
 use App\Models\ElectronicConfirmation;
 use App\Models\GcashPayment;
 use App\Services\ElectronicPaymentConfirmationService;
-use App\Services\SensitiveTotpService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
@@ -16,24 +16,26 @@ class PaymentConfirmationController extends Controller
 {
     public function confirm(
         ConfirmGcashPaymentRequest $request,
-        SensitiveTotpService $totp,
         ElectronicPaymentConfirmationService $confirmationService,
     ): RedirectResponse {
         Gate::authorize('viewAny', GcashPayment::class);
 
-        if (! $totp->verify($request->user(), $request->string('totp_code')->toString(), 'confirm-gcash-payment')) {
-            return back()->withErrors(['totp_code' => 'The authentication code is invalid or has already been used.']);
-        }
-
         $payment = GcashPayment::findOrFail($request->integer('gcash_payment_id'));
 
         try {
-            $confirmationService->confirm($payment, $request->user());
+            $confirmationService->confirm(
+                $payment,
+                $request->user(),
+                $request->string('totp_code')->toString(),
+                $request->ip(),
+            );
+        } catch (SensitiveTotpException $exception) {
+            return back()->withErrors(['totp_code' => $exception->getMessage()]);
         } catch (\DomainException $exception) {
             return back()->withErrors(['gcash_payment_id' => $exception->getMessage()]);
         }
 
-        return back()->with('success', 'Payment confirmed and marked paid.');
+        return back()->with('success', 'Payment confirmed and allocated to outstanding balances.');
     }
 
     public function download(ElectronicConfirmation $confirmation): HttpResponse

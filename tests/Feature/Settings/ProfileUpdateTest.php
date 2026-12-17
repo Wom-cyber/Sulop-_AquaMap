@@ -3,6 +3,7 @@
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,7 +24,10 @@ class ProfileUpdateTest extends TestCase
 
     public function test_profile_information_can_be_updated()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role' => 'staff',
+            'two_factor_confirmed_at' => now(),
+        ]);
 
         $response = $this
             ->actingAs($user)
@@ -41,6 +45,27 @@ class ProfileUpdateTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_consumer_email_changes_do_not_require_email_verification(): void
+    {
+        $user = User::factory()->unverified()->create(['role' => 'consumer']);
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('mustVerifyEmail', false));
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $user->name,
+                'email' => 'consumer-updated@example.com',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertSame('consumer-updated@example.com', $user->fresh()->email);
+        $this->assertNull($user->fresh()->email_verified_at);
     }
 
     public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in()
@@ -119,7 +144,30 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('home'));
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted('users', ['id' => $user->id]);
+    }
+
+    public function test_last_super_admin_cannot_delete_their_account(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        $user = User::factory()->create([
+            'role' => 'super_admin',
+            'two_factor_confirmed_at' => now(),
+        ]);
+        $user->assignRole('super_admin');
+
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ])
+            ->assertSessionHasErrors('password')
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'deleted_at' => null,
+        ]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

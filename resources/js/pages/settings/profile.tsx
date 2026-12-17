@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
+import { PageHeader } from '@/components/page-header';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
 
@@ -28,7 +29,7 @@ export default function Profile({
         <>
             <Head title="Profile settings" />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <PageHeader title="Profile settings" description="Update your name and email address." />
 
             <div className="space-y-6">
                 <Heading

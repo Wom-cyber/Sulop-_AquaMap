@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import BrandLogos from '@/components/brand-logos';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -7,19 +8,23 @@ export default function AuthSimpleLayout({
     title,
     description,
 }: AuthLayoutProps) {
+    const { component } = usePage();
+
+    if (component === 'auth/login') {
+        return <>{children}</>;
+    }
+
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center bg-sulop-red-500 p-6 md:p-10">
-            <div className="mb-6 flex items-center gap-3 text-white">
-                <div className="flex size-14 items-center justify-center rounded-full border-2 border-sulop-gold-400 bg-white text-sulop-red-500">
-                    <span className="text-xs font-bold">SEAL</span>
-                </div>
+        <div className="flex min-h-svh flex-col items-center justify-center bg-background p-6 text-foreground md:p-10">
+            <div className="mb-6 flex items-center gap-3 text-foreground">
+                <BrandLogos logoClassName="size-12" />
                 <div>
                     <div className="text-lg font-bold">Sulop AquaMap</div>
-                    <div className="text-xs text-white/80">Municipal Water System</div>
+                    <div className="text-xs text-muted-foreground">Municipal Water System</div>
                 </div>
             </div>
-            <div className="h-1 w-full max-w-md bg-sulop-gold-400" />
-            <div className="w-full max-w-md rounded-b-lg bg-[#FAF8F3] px-6 py-8 shadow-xl">
+            <div className="h-1 w-full max-w-md bg-[#D4A72C]" />
+            <div className="w-full max-w-md rounded-b-2xl border border-border border-t-0 bg-card px-6 py-8 shadow-2xl shadow-black/20">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         <Link

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Consumer;
+use App\Models\ConsumerClassification;
 use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -23,7 +26,10 @@ class EmailVerificationTest extends TestCase
 
     public function test_email_verification_screen_can_be_rendered()
     {
-        $user = User::factory()->unverified()->create();
+        $user = User::factory()->unverified()->create([
+            'role' => 'staff',
+            'two_factor_confirmed_at' => now(),
+        ]);
 
         $response = $this->actingAs($user)->get(route('verification.notice'));
 
@@ -32,11 +38,52 @@ class EmailVerificationTest extends TestCase
 
     public function test_unverified_users_are_redirected_to_the_email_verification_prompt(): void
     {
-        $user = User::factory()->unverified()->create();
+        $user = User::factory()->unverified()->create([
+            'role' => 'staff',
+            'two_factor_confirmed_at' => now(),
+        ]);
 
         $response = $this->actingAs($user)->get(route('appearance.edit'));
 
         $response->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_unverified_consumer_can_log_in_and_access_the_portal_without_totp(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        $user = User::factory()->unverified()->create([
+            'role' => 'consumer',
+            'two_factor_confirmed_at' => null,
+        ]);
+        $user->assignRole('consumer');
+        $classification = ConsumerClassification::create([
+            'name' => 'Residential',
+            'slug' => 'residential',
+            'is_active' => true,
+        ]);
+        Consumer::create([
+            'user_id' => $user->id,
+            'account_number' => 'ACC-EMAIL-VERIFY',
+            'first_name' => 'Email',
+            'last_name' => 'Unverified',
+            'classification_id' => $classification->id,
+            'account_status' => 'active',
+            'account_verified_at' => now(),
+        ]);
+
+        $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->get(route('consumer.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('consumer/dashboard'));
+
+        $this->get(route('verification.notice'))
+            ->assertRedirect(route('dashboard'));
     }
 
     public function test_email_can_be_verified()

@@ -2,6 +2,9 @@ import { Form, Head } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/page-header';
+import { Card } from '@/components/ui/card';
+import { ResponsiveTable } from '@/components/responsive-table';
 
 type Period = { id: number; name: string; period_start: string; period_end: string; due_date: string; status: string };
 
@@ -9,8 +12,8 @@ export default function BillingPeriodsIndex({ periods }: { periods: { data: Peri
     return (
         <div className="space-y-6 p-4">
             <Head title="Billing Periods" />
-            <h1 className="text-2xl font-bold text-sulop-red-500">Billing Periods and Due Dates</h1>
-            <section className="rounded-lg border-t-4 border-sulop-gold-400 bg-white p-5 dark:bg-gray-900">
+            <PageHeader title="Billing Periods and Due Dates" description="Create billing periods and set the due date for each cycle." />
+            <Card className="p-5">
                 <Form action="/admin/billing-periods" method="post" className="grid gap-3 md:grid-cols-3">
                     {({ errors, processing }) => <>
                         <div><Label>Name</Label><Input name="name" placeholder="January 2027" required /></div>
@@ -22,8 +25,8 @@ export default function BillingPeriodsIndex({ periods }: { periods: { data: Peri
                         {Object.values(errors).map((error) => <p key={error} className="text-sm text-red-600">{error}</p>)}
                     </>}
                 </Form>
-            </section>
-            <table className="w-full rounded-lg bg-white text-sm dark:bg-gray-900"><thead className="bg-sulop-gold-50"><tr><th className="p-3 text-left">Name</th><th>Period</th><th>Due</th><th>Status</th></tr></thead><tbody>{periods.data.map((period) => <tr key={period.id} className="border-t"><td className="p-3">{period.name}</td><td>{period.period_start} to {period.period_end}</td><td>{period.due_date}</td><td>{period.status}</td></tr>)}</tbody></table>
+            </Card>
+            <ResponsiveTable rows={periods.data} searchableKeys={['name', 'status']} searchPlaceholder="Search periods" columns={[{ key: 'name', label: 'Name', sortable: true }, { key: 'period', label: 'Period', render: (row) => `${row.period_start} to ${row.period_end}` }, { key: 'due_date', label: 'Due', sortable: true }, { key: 'status', label: 'Status', sortable: true }]} />
         </div>
     );
 }

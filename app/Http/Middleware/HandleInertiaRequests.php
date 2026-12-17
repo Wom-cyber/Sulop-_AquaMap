@@ -35,12 +35,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $canViewTemporaryPasswords = in_array(
+            $user?->role,
+            ['super_admin', 'staff'],
+            true,
+        );
+        $canViewAccountNotifications = $user?->role !== 'consumer'
+            || $user->consumer?->account_verified_at !== null;
+
         return [
             ...parent::share($request),
+            ...($canViewTemporaryPasswords ? [
+                'temporaryPassword' => fn () => $request->session()->get('temporaryPassword'),
+            ] : []),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
+            'notificationsUnreadCount' => $canViewAccountNotifications
+                ? ($user?->unreadNotifications()->count() ?? 0)
+                : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

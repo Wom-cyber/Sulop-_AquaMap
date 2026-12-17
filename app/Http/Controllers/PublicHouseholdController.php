@@ -15,8 +15,10 @@ class PublicHouseholdController extends Controller
         $household = Household::query()
             ->where('qr_token', $token)
             ->with(['bills' => fn ($query) => $query
-                ->whereIn('status', ['unpaid', 'pending_verification'])
-                ->latest('due_date')
+                ->whereIn('status', ['unpaid', 'partially_paid', 'pending_verification'])
+                ->withSum('paymentAllocations as paid_amount', 'amount')
+                ->orderBy('due_date')
+                ->orderBy('id')
                 ->limit(1)])
             ->firstOrFail();
 
@@ -24,7 +26,7 @@ class PublicHouseholdController extends Controller
 
         return Inertia::render('households/public', [
             'referenceNumber' => $household->reference_number,
-            'currentBillAmount' => $bill?->amount,
+            'currentBillAmount' => $bill?->outstandingBalance(),
             'dueDate' => $bill?->due_date?->toDateString(),
         ]);
     }

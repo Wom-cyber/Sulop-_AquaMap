@@ -21,18 +21,14 @@ class PaymentMatcher
             return $payment;
         }
 
-        $feeTolerance = (float) (SystemSetting::where('key', 'tolerance_gcash_amount')->value('value') ?? 0);
         $bill = Bill::query()
             ->where('household_id', $household->id)
-            ->whereIn('status', ['unpaid', 'pending_verification'])
+            ->whereIn('status', ['unpaid', 'partially_paid', 'pending_verification'])
             ->whereNull('paid_at')
+            ->withSum('paymentAllocations as paid_amount', 'amount')
             ->orderBy('due_date')
-            ->get()
-            ->first(function (Bill $candidate) use ($payment, $feeTolerance) {
-                $difference = abs((float) $candidate->amount - (float) $payment->amount);
-
-                return $difference <= 0.009 || $difference <= $feeTolerance;
-            });
+            ->orderBy('id')
+            ->first();
 
         if (! $bill) {
             $payment->update([
@@ -43,14 +39,23 @@ class PaymentMatcher
             return $payment;
         }
 
-        $difference = abs((float) $bill->amount - (float) $payment->amount);
-        $status = $difference <= 0.009 || $difference <= $feeTolerance
-            ? 'matched'
-            : 'amount_mismatch';
+        $serviceFee = max(
+            0,
+            (float) (SystemSetting::where('key', 'gcash_service_fee')->value('value') ?? 0),
+        );
+        $feeTolerance = (float) (SystemSetting::where('key', 'tolerance_gcash_amount')->value('value') ?? 0);
+        $outstanding = $bill->outstandingBalance();
+        $waterPaymentAmount = max(0, round((float) $payment->amount - $serviceFee, 2));
+        $difference = round($waterPaymentAmount - $outstanding, 2);
+        $status = $waterPaymentAmount <= 0
+            ? 'amount_mismatch'
+            : ($difference < -$feeTolerance
+                ? 'partial_payment'
+                : ($difference > $feeTolerance ? 'overpayment' : 'matched'));
 
         $payment->update([
             'match_status' => $status,
-            'bill_id' => $status === 'matched' ? $bill->id : null,
+            'bill_id' => $bill->id,
         ]);
 
         return $payment;

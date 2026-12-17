@@ -28,8 +28,8 @@ class ReportService
         return match ($type) {
             'consumers' => ['Account', 'Name', 'Classification', 'Barangay', 'Purok', 'Status'],
             'consumption' => ['Reference', 'Barangay', 'Purok', 'Billing Month', 'Previous', 'Current', 'Consumption', 'High Flag'],
-            'billing' => ['Reference', 'Barangay', 'Billing Period', 'Consumption', 'Amount', 'Due Date', 'Status'],
-            'payments' => ['Reference', 'Amount', 'Payment Date', 'Match Status', 'Bill Status', 'Imported At', 'Confirmed At'],
+            'billing' => ['Reference', 'Barangay', 'Billing Period', 'Consumption', 'Bill Amount', 'Paid Amount', 'Balance Due', 'Due Date', 'Status'],
+            'payments' => ['Reference', 'Imported Amount', 'Amount Recorded', 'Applied to Bills', 'Household Credit', 'Service Fee Excluded', 'Payment Date', 'Match Status', 'Bill Status', 'Imported At', 'Confirmed At'],
             'verification_time' => ['Month', 'Confirmed Payments', 'Average Hours', 'Average Days'],
         };
     }
@@ -74,7 +74,10 @@ class ReportService
     private function consumption(array $filters): array
     {
         $query = MeterReading::query()
-            ->with(['household.barangay', 'household.purok', 'billingPeriod'])
+            ->with([
+                'household' => fn ($query) => $query->withTrashed()->with(['barangay', 'purok']),
+                'billingPeriod',
+            ])
             ->orderBy('billing_period_id');
 
         $this->applyDateFilters($query, 'created_at', $filters);
@@ -94,7 +97,11 @@ class ReportService
     private function billing(array $filters): array
     {
         $query = Bill::query()
-            ->with(['household.barangay', 'billingPeriod'])
+            ->with([
+                'household' => fn ($query) => $query->withTrashed()->with('barangay'),
+                'billingPeriod',
+            ])
+            ->withSum('paymentAllocations as paid_amount', 'amount')
             ->orderBy('due_date');
 
         $this->applyDateFilters($query, 'due_date', $filters);
@@ -105,6 +112,8 @@ class ReportService
             $bill->billingPeriod?->name,
             (float) $bill->consumption,
             (float) $bill->amount,
+            $bill->paidAmount(),
+            $bill->outstandingBalance(),
             $bill->due_date->toDateString(),
             $bill->status,
         ])->all();
@@ -113,20 +122,31 @@ class ReportService
     private function payments(array $filters): array
     {
         $query = GcashPayment::query()
-            ->with(['bill.household'])
+            ->with([
+                'bill.household' => fn ($query) => $query->withTrashed(),
+                'confirmation',
+            ])
             ->orderBy('payment_date');
 
         $this->applyDateFilters($query, 'payment_date', $filters);
 
-        return $query->get()->map(fn (GcashPayment $payment) => [
-            $payment->reference_number,
-            (float) $payment->amount,
-            $payment->payment_date->toDateTimeString(),
-            $payment->match_status,
-            $payment->bill?->status,
-            $payment->gcash_imported_at?->toDateTimeString(),
-            $payment->staff_confirmed_at?->toDateTimeString(),
-        ])->all();
+        return $query->get()->map(function (GcashPayment $payment) {
+            $confirmation = $payment->confirmation;
+
+            return [
+                $payment->reference_number,
+                (float) $payment->amount,
+                $confirmation ? (float) $confirmation->amount : null,
+                $confirmation ? (float) $confirmation->applied_amount : null,
+                $confirmation ? (float) $confirmation->credit_amount : null,
+                $confirmation ? (float) $confirmation->service_fee_amount : null,
+                $payment->payment_date->toDateTimeString(),
+                $payment->match_status,
+                $payment->bill?->status,
+                $payment->gcash_imported_at?->toDateTimeString(),
+                $payment->staff_confirmed_at?->toDateTimeString(),
+            ];
+        })->all();
     }
 
     private function verificationTime(array $filters): array

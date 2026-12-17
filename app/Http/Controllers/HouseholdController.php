@@ -11,8 +11,10 @@ use App\Services\HouseholdQrService;
 use App\Services\HouseholdReferenceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,9 +37,45 @@ class HouseholdController extends Controller
         return Inertia::render('households/index', [
             'households' => $households,
             'filters' => $filters,
-            'consumers' => Consumer::query()->with('classification:id,name')->latest()->get(['id', 'account_number', 'first_name', 'last_name']),
+            'consumers' => Consumer::query()
+                ->whereDoesntHave('households')
+                ->with('classification:id,name')
+                ->latest()
+                ->get(['id', 'account_number', 'first_name', 'last_name']),
             'barangays' => Barangay::query()->with('puroks:id,barangay_id,name')->get(['id', 'name', 'code']),
-            'defaultCenter' => ['lat' => 6.3039, 'lng' => 125.3278],
+            'defaultCenter' => config('aquamap.map.center'),
+        ]);
+    }
+
+    public function show(Household $household): Response
+    {
+        Gate::authorize('view', $household);
+
+        $household->load([
+            'barangay:id,name',
+            'purok:id,name',
+            'consumer.classification:id,name',
+            'consumer.user:id,name',
+        ]);
+
+        $bills = $household->bills()
+            ->with('billingPeriod:id,name,period_start')
+            ->orderByDesc('due_date')
+            ->orderByDesc('id')
+            ->limit(12)
+            ->get([
+                'id',
+                'household_id',
+                'billing_period_id',
+                'consumption',
+                'amount',
+                'due_date',
+                'status',
+            ]);
+
+        return Inertia::render('households/show', [
+            'household' => $household,
+            'bills' => $bills,
         ]);
     }
 
@@ -45,17 +83,33 @@ class HouseholdController extends Controller
     {
         Gate::authorize('create', Household::class);
         $data = $request->validated();
-        $barangay = Barangay::findOrFail($data['barangay_id']);
 
-        $household = Household::create([
-            ...$data,
-            'reference_number' => $referenceService->generate($barangay),
-            'qr_token' => (string) Str::uuid(),
-            'status' => 'unpaid',
-            'status_computed_at' => now(),
-        ]);
+        DB::transaction(function () use ($request, $data, $referenceService): void {
+            Consumer::query()
+                ->lockForUpdate()
+                ->findOrFail($data['consumer_id']);
 
-        activity()->causedBy($request->user())->performedOn($household)->event('created')->log('Staff created household');
+            if (Household::query()->where('consumer_id', $data['consumer_id'])->exists()) {
+                throw ValidationException::withMessages([
+                    'consumer_id' => 'This consumer already has an active household account.',
+                ]);
+            }
+
+            $barangay = Barangay::findOrFail($data['barangay_id']);
+            $household = Household::create([
+                ...$data,
+                'reference_number' => $referenceService->generate($barangay),
+                'qr_token' => (string) Str::uuid(),
+                'status' => 'unpaid',
+                'status_computed_at' => now(),
+            ]);
+
+            activity()->causedBy($request->user())->performedOn($household)->event('created')->log('Staff created household');
+            Inertia::flash('toast', [
+                'type' => 'success',
+                'message' => 'Household and QR reference created successfully.',
+            ]);
+        });
 
         return back()->with('success', 'Household and QR reference created successfully.');
     }

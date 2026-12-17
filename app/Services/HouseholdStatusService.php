@@ -16,7 +16,7 @@ class HouseholdStatusService
 
         $unpaidBills = Bill::query()
             ->where('household_id', $household->id)
-            ->where('status', 'unpaid')
+            ->whereIn('status', ['unpaid', 'partially_paid'])
             ->get();
 
         $overdueCount = $unpaidBills
@@ -40,7 +40,7 @@ class HouseholdStatusService
 
         $currentBill = Bill::query()
             ->where('household_id', $household->id)
-            ->where('status', 'unpaid')
+            ->whereIn('status', ['unpaid', 'partially_paid'])
             ->latest('due_date')
             ->first();
 

@@ -1,0 +1,16 @@
+{
+  "home": "Home",
+  "bills": "Bills",
+  "pay": "Pay",
+  "requests": "Requests",
+  "profile": "Profile",
+  "current_bill": "Current bill",
+  "due_date": "Due date",
+  "how_to_pay": "How to Pay via GCash",
+  "receipt_received": "Receipt received. Your payment is pending verification. You will be notified once confirmed.",
+  "reference_number": "Household reference number",
+  "copy": "Copy",
+  "upload_receipt": "Upload your receipt",
+  "no_data": "No information available yet.",
+  "try_again": "Try again"
+}

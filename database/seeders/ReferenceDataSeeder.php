@@ -85,8 +85,8 @@ class ReferenceDataSeeder extends Seeder
             'tolerance_gcash_amount' => ['15.00', 'payment'],
             'max_login_attempts' => ['5', 'security'],
             'session_timeout_minutes' => ['120', 'security'],
-            'sulop_default_latitude' => ['6.3039', 'map'],
-            'sulop_default_longitude' => ['125.3278', 'map'],
+            'sulop_default_latitude' => [(string) config('aquamap.map.center.lat'), 'map'],
+            'sulop_default_longitude' => [(string) config('aquamap.map.center.lng'), 'map'],
             'high_consumption_cubic_meters' => ['100', 'billing'],
             'email_notifications_enabled' => ['0', 'notifications'],
         ];

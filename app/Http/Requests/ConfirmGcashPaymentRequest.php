@@ -25,7 +25,7 @@ class ConfirmGcashPaymentRequest extends FormRequest
     {
         return [
             'gcash_payment_id' => ['required', 'integer', Rule::exists('gcash_payments', 'id')],
-            'totp_code' => ['required', 'digits:6'],
+            'totp_code' => ['required', 'string', 'regex:/^[0-9]{6}$/'],
         ];
     }
 }

@@ -3,15 +3,18 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingPeriodController;
 use App\Http\Controllers\Admin\ClassificationController;
+use App\Http\Controllers\Admin\ConsumerAccountVerificationController as AdminConsumerAccountVerificationController;
 use App\Http\Controllers\Admin\ReferenceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WaterRateController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\ConsumerAccountVerificationController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerPasswordResetController;
 use App\Http\Controllers\ConsumerPortalController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GcashImportController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\HouseholdImportController;
@@ -21,6 +24,7 @@ use App\Http\Controllers\OverdueNoticeController;
 use App\Http\Controllers\PaymentConfirmationController;
 use App\Http\Controllers\PaymentMapController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PublicLoginQrController;
 use App\Http\Controllers\PublicHouseholdController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RiskPredictionController;
@@ -29,9 +33,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'email.verified'])->group(function () {
     Route::middleware(['password.changed', 'two-factor.enabled'])->group(function () {
-        Route::inertia('dashboard', 'dashboard')->name('dashboard');
+        Route::get('dashboard', DashboardController::class)->name('dashboard');
     });
 });
 
@@ -43,14 +47,28 @@ Route::middleware('auth')->group(function () {
         ->name('password.change-required.update');
 
     Route::post('consumers/{consumer}/reset-password', [ConsumerPasswordResetController::class, 'reset'])
-        ->middleware('can:update,consumer')
+        ->middleware(['can:update,consumer', 'email.verified', 'two-factor.enabled'])
         ->name('consumers.reset-password');
 });
 
 Route::get('qr/{token}', [PublicHouseholdController::class, 'show'])
     ->name('household.public');
 
-Route::middleware(['auth', 'verified', 'password.changed', 'role:consumer'])
+Route::get('login-qr', PublicLoginQrController::class)
+    ->name('login.qr');
+
+Route::middleware(['auth', 'email.verified', 'password.changed', 'role:consumer'])
+    ->prefix('consumer')
+    ->name('consumer.')
+    ->group(function () {
+        Route::get('account-verification', [ConsumerAccountVerificationController::class, 'show'])
+            ->name('account-verification.show');
+        Route::post('account-verification', [ConsumerAccountVerificationController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('account-verification.store');
+    });
+
+Route::middleware(['auth', 'email.verified', 'password.changed', 'role:consumer', 'water-account.verified'])
     ->prefix('consumer')
     ->name('consumer.')
     ->group(function () {
@@ -67,25 +85,37 @@ Route::middleware(['auth', 'verified', 'password.changed', 'role:consumer'])
         Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     });
 
-Route::middleware(['auth', 'verified', 'password.changed'])
+Route::middleware(['auth', 'email.verified', 'password.changed', 'two-factor.enabled'])
+    ->middleware('water-account.verified')
     ->get('payment-proofs/{paymentProof}/file', [PaymentProofController::class, 'file'])
     ->name('payment-proofs.file');
 
-Route::middleware(['auth', 'verified', 'password.changed', 'two-factor.enabled'])
+Route::middleware(['auth', 'email.verified', 'password.changed', 'two-factor.enabled'])
+    ->middleware('water-account.verified')
+    ->get('payment-confirmations/{confirmation}/download', [PaymentConfirmationController::class, 'download'])
+    ->name('payment-confirmations.download');
+
+Route::middleware(['auth', 'email.verified', 'password.changed', 'two-factor.enabled'])
     ->middleware('role:super_admin|staff')
     ->group(function () {
         Route::get('gcash-import', [GcashImportController::class, 'index'])->name('gcash-import.index');
         Route::post('gcash-import', [GcashImportController::class, 'import'])->name('gcash-import.import');
+        Route::post('gcash-import/{payment}/mark-separate', [GcashImportController::class, 'markSeparate'])
+            ->name('gcash-import.mark-separate');
         Route::post('gcash-confirm', [PaymentConfirmationController::class, 'confirm'])->name('gcash-confirm.confirm');
-        Route::get('payment-confirmations/{confirmation}/download', [PaymentConfirmationController::class, 'download'])
-            ->name('payment-confirmations.download');
     });
 
-Route::middleware(['auth', 'verified', 'password.changed'])
+Route::middleware(['auth', 'email.verified', 'password.changed'])
     ->group(function () {
-        Route::middleware('role:super_admin|staff')->group(function () {
+        Route::middleware(['role:super_admin|staff', 'two-factor.enabled'])->group(function () {
             Route::resource('consumers', ConsumerController::class)->except(['create', 'show', 'edit']);
-            Route::resource('households', HouseholdController::class)->except(['create', 'show', 'edit']);
+            Route::post('consumers/{consumer}/restore', [ConsumerController::class, 'restore'])
+                ->withTrashed()
+                ->name('consumers.restore');
+            Route::delete('consumers/{consumer}/permanent', [ConsumerController::class, 'forceDelete'])
+                ->withTrashed()
+                ->name('consumers.force-delete');
+            Route::resource('households', HouseholdController::class)->except(['create', 'edit']);
 
             Route::get('households/{household}/qr', [PublicHouseholdController::class, 'qr'])
                 ->name('households.qr');
@@ -115,12 +145,16 @@ Route::middleware(['auth', 'verified', 'password.changed'])
                 ->name('payment-map.index');
             Route::get('overdue-notices', [OverdueNoticeController::class, 'index'])
                 ->name('overdue-notices.index');
+            Route::get('overdue-notices/{notice}/print', [OverdueNoticeController::class, 'print'])
+                ->name('overdue-notices.print');
             Route::get('service-requests', [ServiceRequestController::class, 'index'])
                 ->name('service-requests.staff');
             Route::patch('service-requests/{serviceRequest}', [ServiceRequestController::class, 'update'])
                 ->name('service-requests.update');
             Route::get('announcements/manage', [AnnouncementController::class, 'index'])
                 ->name('announcements.manage');
+            Route::get('notifications', [NotificationController::class, 'index'])
+                ->name('notifications.staff');
             Route::post('announcements', [AnnouncementController::class, 'store'])
                 ->name('announcements.store');
             Route::get('households-at-risk', [RiskPredictionController::class, 'index'])
@@ -133,14 +167,27 @@ Route::middleware(['auth', 'verified', 'password.changed'])
         });
     });
 
-Route::middleware(['auth', 'verified', 'password.changed', 'two-factor.enabled', 'role:super_admin'])
+Route::middleware(['auth', 'email.verified', 'password.changed', 'two-factor.enabled', 'role:super_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('water-account-verifications', [AdminConsumerAccountVerificationController::class, 'index'])
+            ->name('water-account-verifications.index');
+        Route::patch('water-account-verifications/{verification}', [AdminConsumerAccountVerificationController::class, 'review'])
+            ->name('water-account-verifications.review');
+        Route::post('water-accounts/{consumer}/unlink', [AdminConsumerAccountVerificationController::class, 'unlink'])
+            ->name('water-accounts.unlink');
+
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::post('users/{user}/reset-password', [ConsumerPasswordResetController::class, 'resetUser'])
+            ->middleware('can:update,user')
+            ->name('users.reset-password');
         Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('users/{user}/restore', [UserController::class, 'restore'])
+            ->withTrashed()
+            ->name('users.restore');
 
         Route::get('classifications', [ClassificationController::class, 'index'])->name('classifications.index');
         Route::post('classifications', [ClassificationController::class, 'store'])->name('classifications.store');

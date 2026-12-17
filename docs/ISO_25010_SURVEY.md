@@ -48,7 +48,7 @@ Respondents should answer only the version for their role.
 | Reliability | The system recovers from expected errors without data loss | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Reliability | Transactions and validation preserve data integrity | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Security | Authentication, authorization, CSRF, private storage, and audit controls are adequate | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Security | Sensitive actions use fresh TOTP and attempt limits | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Security | Role authorization and audit logs protect sensitive actions; staff TOTP is verified during setup/initial login only | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Maintainability | Code structure and naming support analysis and modification | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Maintainability | Test coverage and logs support troubleshooting | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Portability | Deployment instructions cover hosting, cron, queue, backup, and Python setup | [ ] | [ ] | [ ] | [ ] | [ ] |

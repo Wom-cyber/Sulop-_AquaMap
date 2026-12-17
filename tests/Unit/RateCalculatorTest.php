@@ -76,6 +76,20 @@ class RateCalculatorTest extends TestCase
         $this->assertSame(270.0, app(RateCalculator::class)->calculate($household, 15, '2026-02-01'));
     }
 
+    public function test_calculation_breakdown_keeps_the_bill_total_and_records_the_applied_tier(): void
+    {
+        $household = $this->householdFixture();
+
+        $breakdown = app(RateCalculator::class)->calculateWithBreakdown($household, 15, '2026-02-01');
+
+        $this->assertSame(270.0, $breakdown['amount']);
+        $this->assertSame(180.0, $breakdown['minimumCharge']);
+        $this->assertSame(10, $breakdown['minimumCubicMeters']);
+        $this->assertSame(5.0, $breakdown['tierCharges'][0]['cubicMeters']);
+        $this->assertSame(18.0, $breakdown['tierCharges'][0]['ratePerCubicMeter']);
+        $this->assertSame(90.0, $breakdown['tierCharges'][0]['amount']);
+    }
+
     public function test_negative_consumption_is_rejected(): void
     {
         $household = $this->householdFixture();

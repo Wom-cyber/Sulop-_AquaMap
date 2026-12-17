@@ -20,6 +20,12 @@ erDiagram
     BILLS ||--o{ GCASH_PAYMENTS : matches
     BILLS ||--o{ ELECTRONIC_CONFIRMATIONS : confirms
     GCASH_PAYMENTS ||--o{ ELECTRONIC_CONFIRMATIONS : supports
+    BILLS ||--o{ BILL_PAYMENT_ALLOCATIONS : receives
+    GCASH_PAYMENTS ||--o{ BILL_PAYMENT_ALLOCATIONS : allocates
+    HOUSEHOLD_CREDIT_TRANSACTIONS ||--o{ BILL_PAYMENT_ALLOCATIONS : applies
+    ELECTRONIC_CONFIRMATIONS ||--o| BILL_PAYMENT_ALLOCATIONS : documents_legacy
+    HOUSEHOLDS ||--o{ HOUSEHOLD_CREDIT_TRANSACTIONS : owns
+    GCASH_PAYMENTS ||--o| HOUSEHOLD_CREDIT_TRANSACTIONS : may_create_credit
     USERS ||--o{ ELECTRONIC_CONFIRMATIONS : confirms
     HOUSEHOLDS ||--o{ OVERDUE_NOTICES : receives
     HOUSEHOLDS ||--o{ RISK_PREDICTIONS : predicts
@@ -29,6 +35,7 @@ erDiagram
         string role
         string account_status
         boolean force_password_change
+        timestamp deleted_at
     }
     BARANGAYS {
         bigint id PK
@@ -97,6 +104,15 @@ erDiagram
         date due_date
         string status
     }
+    BILL_PAYMENT_ALLOCATIONS {
+        bigint id PK
+        bigint bill_id FK
+        bigint gcash_payment_id FK
+        bigint electronic_confirmation_id FK
+        bigint household_credit_transaction_id FK
+        string source_type
+        decimal amount
+    }
     PAYMENT_PROOFS {
         bigint id PK
         bigint bill_id FK
@@ -114,6 +130,17 @@ erDiagram
         bigint id PK
         bigint bill_id FK
         string confirmation_number
+        decimal amount
+        decimal applied_amount
+        decimal credit_amount
+        decimal service_fee_amount
+    }
+    HOUSEHOLD_CREDIT_TRANSACTIONS {
+        bigint id PK
+        bigint household_id FK
+        bigint gcash_payment_id FK
+        bigint bill_id FK
+        string type
         decimal amount
     }
     OVERDUE_NOTICES {

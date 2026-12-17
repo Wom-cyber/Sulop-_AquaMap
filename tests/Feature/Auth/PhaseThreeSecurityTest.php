@@ -31,13 +31,31 @@ class PhaseThreeSecurityTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertRedirect('/settings/security');
+
+        $this->actingAs($user)
+            ->get('/consumers')
+            ->assertRedirect('/settings/security');
+    }
+
+    public function test_super_admin_users_are_required_to_configure_totp_before_admin_pages(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        $user = User::factory()->create(['role' => 'super_admin']);
+        $user->assignRole('super_admin');
+
+        $this->actingAs($user)
+            ->get('/admin/users')
+            ->assertRedirect('/settings/security');
     }
 
     public function test_staff_can_reset_a_consumer_password_and_force_a_change(): void
     {
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $staff = User::factory()->create(['role' => 'staff']);
+        $staff = User::factory()->create([
+            'role' => 'staff',
+            'two_factor_confirmed_at' => now(),
+        ]);
         $staff->assignRole('staff');
         $consumerUser = User::factory()->create(['role' => 'consumer']);
         $consumerUser->assignRole('consumer');

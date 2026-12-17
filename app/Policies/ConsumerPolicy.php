@@ -44,7 +44,7 @@ class ConsumerPolicy
      */
     public function delete(User $user, Consumer $consumer): bool
     {
-        return $user->hasRole('super_admin');
+        return $user->hasAnyRole(['super_admin', 'staff']);
     }
 
     /**
@@ -52,7 +52,7 @@ class ConsumerPolicy
      */
     public function restore(User $user, Consumer $consumer): bool
     {
-        return false;
+        return $user->hasAnyRole(['super_admin', 'staff']);
     }
 
     /**
@@ -60,6 +60,11 @@ class ConsumerPolicy
      */
     public function forceDelete(User $user, Consumer $consumer): bool
     {
-        return false;
+        return $user->hasRole('super_admin');
+    }
+
+    public function manageAccountVerification(User $user, Consumer $consumer): bool
+    {
+        return $user->hasRole('super_admin');
     }
 }

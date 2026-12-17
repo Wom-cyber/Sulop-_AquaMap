@@ -102,6 +102,7 @@ class RiskPredictionTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('risk/index')
                 ->where('predictions.0.risk_score', '0.910000')
+                ->where('predictions.0.feature_snapshot.late_6_months', 3)
                 ->where('predictionMonth', '2026-12-01'));
 
         $this->actingAs($fixture['staff'])

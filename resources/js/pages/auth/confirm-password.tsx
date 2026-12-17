@@ -44,11 +44,11 @@ export default function ConfirmPassword() {
 
                         <div className="flex items-center">
                             <Button
+                                loading={processing}
                                 className="w-full"
                                 disabled={processing}
                                 data-test="confirm-password-button"
                             >
-                                {processing && <Spinner />}
                                 Confirm password
                             </Button>
                         </div>

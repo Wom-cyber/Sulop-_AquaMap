@@ -1,0 +1,16 @@
+{
+  "home": "Home",
+  "bills": "Mga Bill",
+  "pay": "Magbayad",
+  "requests": "Mga Hangyo",
+  "profile": "Profile",
+  "current_bill": "Kasamtangang bill",
+  "due_date": "Petsa sa pagbayad",
+  "how_to_pay": "Unsaon pagbayad sa GCash",
+  "receipt_received": "Nakadawat sa resibo. Pending pa ang verification sa imong bayad. Abisuhan ka kon kumpirmado na.",
+  "reference_number": "Household reference number",
+  "copy": "Kopyaha",
+  "upload_receipt": "I-upload ang resibo",
+  "no_data": "Walay impormasyon karon.",
+  "try_again": "Sulayi pag-usab"
+}

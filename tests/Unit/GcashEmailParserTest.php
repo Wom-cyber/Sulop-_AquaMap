@@ -20,5 +20,6 @@ EMAIL;
         $this->assertSame('SUL-POB-000001', $payments[0]['reference_number']);
         $this->assertSame(360.0, $payments[0]['amount']);
         $this->assertTrue($payments[0]['source_data']['placeholder_format']);
+        $this->assertTrue($payments[0]['source_data']['payment_date_provided']);
     }
 }

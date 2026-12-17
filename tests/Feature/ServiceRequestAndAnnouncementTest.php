@@ -31,6 +31,7 @@ class ServiceRequestAndAnnouncementTest extends TestCase
             'last_name' => 'Consumer',
             'classification_id' => $classification->id,
             'account_status' => 'active',
+            'account_verified_at' => now(),
         ]);
 
         $staff = User::factory()->create([

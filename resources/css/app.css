@@ -1,8 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
 @import './theme.css';
 @import 'leaflet/dist/leaflet.css';
+@import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
+@import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -10,6 +14,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    --color-sulop-forest: var(--sulop-forest-green);
+    --color-sulop-dark: var(--sulop-dark-green);
+    --color-sulop-emerald: var(--sulop-emerald-green);
+    --color-sulop-secondary: var(--sulop-secondary-green);
+    --color-sulop-mint: var(--sulop-light-mint);
+    --color-sulop-light-green: var(--sulop-light-green);
+    --color-sulop-ink: var(--sulop-dark-text);
+    --color-sulop-muted: var(--sulop-readable-muted-text);
+
     --color-sulop-red-50: var(--sulop-red-50);
     --color-sulop-red-100: var(--sulop-red-100);
     --color-sulop-red-200: var(--sulop-red-200);
@@ -44,7 +57,7 @@
     --color-sulop-gold-900: var(--sulop-gold-900);
 
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Inter', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -99,72 +112,73 @@
 :root {
     --background: var(--sulop-off-white);
     --foreground: var(--sulop-body-text);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    --card: #FFFFFF;
+    --card-foreground: #1B3025;
+    --popover: #FFFFFF;
+    --popover-foreground: #1B3025;
+    --primary: var(--sulop-emerald-green);
+    --primary-foreground: #FFFFFF;
+    --secondary: var(--sulop-light-green);
+    --secondary-foreground: var(--sulop-dark-text);
+    --muted: #EDF2EE;
+    --muted-foreground: var(--sulop-readable-muted-text);
+    --accent: var(--sulop-light-green);
+    --accent-foreground: var(--sulop-dark-text);
+    --destructive: #B83232;
+    --destructive-foreground: #FFFFFF;
+    --border: #DEE7E0;
+    --input: #FFFFFF;
+    --ring: #D4A72C;
+    --chart-1: #16834A;
+    --chart-2: #D4A72C;
+    --chart-3: #B83232;
+    --chart-4: #1E7B3A;
+    --chart-5: #E5BD50;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: var(--sulop-forest-green);
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: var(--sulop-emerald-green);
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: var(--sulop-secondary-green);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(212 167 44 / 30%);
+    --sidebar-ring: #D4A72C;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    color-scheme: dark;
+    --background: var(--sulop-dark-green);
+    --foreground: #F4F7F4;
+    --card: #10291F;
+    --card-foreground: #F4F7F4;
+    --popover: #10291F;
+    --popover-foreground: #F4F7F4;
+    --primary: var(--sulop-emerald-green);
+    --primary-foreground: #FFFFFF;
+    --secondary: #193328;
+    --secondary-foreground: #F4F7F4;
+    --muted: #193328;
+    --muted-foreground: #A5B0A8;
+    --accent: #193328;
+    --accent-foreground: #F4F7F4;
+    --destructive: #B83232;
+    --destructive-foreground: #FFFFFF;
+    --border: rgb(165 176 168 / 18%);
+    --input: #202B25;
+    --ring: #D4A72C;
+    --chart-1: #16834A;
+    --chart-2: #D4A72C;
+    --chart-3: #B83232;
+    --chart-4: #1E7B3A;
+    --chart-5: #E5BD50;
+    --sidebar: #10291F;
+    --sidebar-foreground: #F4F7F4;
+    --sidebar-primary: #16834A;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #193328;
+    --sidebar-accent-foreground: #F4F7F4;
+    --sidebar-border: rgb(212 167 44 / 30%);
+    --sidebar-ring: #D4A72C;
 }
 
 @layer base {
@@ -174,5 +188,11 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    select,
+    select option {
+        color: var(--foreground);
+        background-color: var(--background);
     }
 }

@@ -11,6 +11,31 @@ class RateCalculator
 {
     public function calculate(Household $household, float $consumption, \DateTimeInterface|string|null $effectiveAt = null): float
     {
+        return $this->calculateWithBreakdown($household, $consumption, $effectiveAt)['amount'];
+    }
+
+    /**
+     * @return array{
+     *     effectiveDate: string,
+     *     minimumCharge: float,
+     *     minimumCubicMeters: int,
+     *     consumption: float,
+     *     tierCharges: array<int, array{
+     *         fromCubicMeters: float,
+     *         toCubicMeters: float|null,
+     *         cubicMeters: float,
+     *         ratePerCubicMeter: float,
+     *         amount: float
+     *     }>,
+     *     excessCharge: array{cubicMeters: float, ratePerCubicMeter: float, amount: float}|null,
+     *     amount: float
+     * }
+     */
+    public function calculateWithBreakdown(
+        Household $household,
+        float $consumption,
+        \DateTimeInterface|string|null $effectiveAt = null,
+    ): array {
         if ($consumption < 0) {
             throw new InvalidArgumentException('Consumption cannot be negative.');
         }
@@ -33,12 +58,26 @@ class RateCalculator
             throw new InvalidArgumentException('No active water rate exists for this classification.');
         }
 
+        $minimumCharge = (float) $rate->minimum_charge;
+        $minimumCubicMeters = (int) $rate->minimum_cubic_meters;
+        $breakdown = [
+            'effectiveDate' => Carbon::parse($rate->effective_date)->toDateString(),
+            'minimumCharge' => $minimumCharge,
+            'minimumCubicMeters' => $minimumCubicMeters,
+            'consumption' => $consumption,
+            'tierCharges' => [],
+            'excessCharge' => null,
+            'amount' => 0.0,
+        ];
+
         if ($consumption <= (float) $rate->minimum_cubic_meters) {
-            return round((float) $rate->minimum_charge, 2);
+            $breakdown['amount'] = round($minimumCharge, 2);
+
+            return $breakdown;
         }
 
-        $amount = (float) $rate->minimum_charge;
-        $excessConsumption = $consumption - (float) $rate->minimum_cubic_meters;
+        $amount = $minimumCharge;
+        $excessConsumption = $consumption - $minimumCubicMeters;
 
         $tierApplied = false;
         foreach ($rate->tiers->sortBy('from_cubic_meters') as $tier) {
@@ -54,15 +93,33 @@ class RateCalculator
             $cubicMeters = max(0, $tierEnd - $tierStart + 1);
 
             if ($cubicMeters > 0) {
-                $amount += $cubicMeters * (float) $tier->rate_per_cubic_meter;
+                $ratePerCubicMeter = (float) $tier->rate_per_cubic_meter;
+                $tierAmount = $cubicMeters * $ratePerCubicMeter;
+                $amount += $tierAmount;
+                $breakdown['tierCharges'][] = [
+                    'fromCubicMeters' => $tierStart,
+                    'toCubicMeters' => $tierEnd,
+                    'cubicMeters' => $cubicMeters,
+                    'ratePerCubicMeter' => $ratePerCubicMeter,
+                    'amount' => round($tierAmount, 2),
+                ];
                 $tierApplied = true;
             }
         }
 
         if (! $tierApplied) {
-            $amount += $excessConsumption * (float) $rate->excess_rate;
+            $excessRate = (float) $rate->excess_rate;
+            $excessAmount = $excessConsumption * $excessRate;
+            $amount += $excessAmount;
+            $breakdown['excessCharge'] = [
+                'cubicMeters' => $excessConsumption,
+                'ratePerCubicMeter' => $excessRate,
+                'amount' => round($excessAmount, 2),
+            ];
         }
 
-        return round($amount, 2);
+        $breakdown['amount'] = round($amount, 2);
+
+        return $breakdown;
     }
 }

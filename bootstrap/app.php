@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\EnforceSessionTimeout;
 use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureRoleEmailIsVerified;
+use App\Http\Middleware\EnsureWaterAccountVerified;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\HandleAppearance;
@@ -31,8 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
+            'email.verified' => EnsureRoleEmailIsVerified::class,
             'password.changed' => EnsurePasswordChanged::class,
             'two-factor.enabled' => EnsureTwoFactorEnabled::class,
+            'water-account.verified' => EnsureWaterAccountVerified::class,
             'role' => RoleMiddleware::class,
         ]);
     })

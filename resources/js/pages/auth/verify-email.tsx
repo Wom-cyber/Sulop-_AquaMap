@@ -21,8 +21,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
+                        <Button loading={processing} disabled={processing} variant="secondary">
                             Resend verification email
                         </Button>
 

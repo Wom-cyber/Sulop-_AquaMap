@@ -1,0 +1,121 @@
+.login-water__motion {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+.login-water__current {
+    animation: aquamap-water-flow 10s ease-in-out infinite alternate;
+}
+
+.login-water__texture {
+    animation: aquamap-water-texture 14s ease-in-out infinite alternate;
+}
+
+.login-water__current--slow {
+    animation-duration: 16s;
+    animation-direction: alternate-reverse;
+}
+
+.login-water__glint {
+    animation: aquamap-water-glint 6s ease-in-out infinite;
+}
+
+.login-water__glint--delayed {
+    animation-delay: -3s;
+}
+
+.login-water__ripple {
+    animation: aquamap-water-ripple 4.8s ease-out infinite;
+}
+
+.login-water__ripple--delayed {
+    animation-delay: -2.4s;
+}
+
+.login-water__droplet {
+    animation: aquamap-water-droplet 6.4s ease-in infinite;
+}
+
+.login-water__droplet--delayed {
+    animation-delay: -3.2s;
+}
+
+@keyframes aquamap-water-flow {
+    from {
+        transform: translate3d(-9px, 2px, 0);
+    }
+
+    to {
+        transform: translate3d(11px, -2px, 0);
+    }
+}
+
+@keyframes aquamap-water-texture {
+    from {
+        transform: translate3d(-12px, 0, 0);
+    }
+
+    to {
+        transform: translate3d(12px, -2px, 0);
+    }
+}
+
+@keyframes aquamap-water-glint {
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: translate3d(-4px, 1px, 0) scaleY(0.9);
+    }
+
+    50% {
+        opacity: 0.82;
+        transform: translate3d(5px, -1px, 0) scaleY(1.15);
+    }
+}
+
+@keyframes aquamap-water-ripple {
+    0% {
+        opacity: 0;
+        transform: scale(0.75, 0.7);
+    }
+
+    18% {
+        opacity: 0.55;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(3.2, 1.45);
+    }
+}
+
+@keyframes aquamap-water-droplet {
+    0%,
+    10% {
+        opacity: 0;
+        transform: translate3d(0, -7px, 0) scale(0.8);
+    }
+
+    22% {
+        opacity: 0.58;
+    }
+
+    58% {
+        opacity: 0.28;
+        transform: translate3d(1px, 9px, 0) scale(1);
+    }
+
+    76%,
+    100% {
+        opacity: 0;
+        transform: translate3d(2px, 20px, 0) scale(0.92);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-water__motion {
+        animation: none !important;
+        will-change: auto;
+    }
+}

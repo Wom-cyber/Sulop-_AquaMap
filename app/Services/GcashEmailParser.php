@@ -9,7 +9,8 @@ class GcashEmailParser
 {
     /**
      * Placeholder format until the real Municipality GCash email format is provided.
-     * Format: GCASH_PAYMENT|SUL-POB-000001|360.00|2026-12-11 10:30:00
+     * The imported amount is the total charged, including the configured GCash service fee.
+     * Format: GCASH_PAYMENT|SUL-POB-000001|375.00|2026-12-11 10:30:00
      */
     public function parse(string $content): array
     {
@@ -25,7 +26,12 @@ class GcashEmailParser
                             'reference_number' => $parts[1],
                             'amount' => (float) str_replace([',', 'PHP', ' '], '', $parts[2]),
                             'payment_date' => Carbon::parse($parts[3]),
-                            'source_data' => ['placeholder_format' => true, 'raw_line' => $line],
+                            'source_data' => [
+                                'source' => 'email',
+                                'placeholder_format' => true,
+                                'payment_date_provided' => true,
+                                'raw_line' => $line,
+                            ],
                         ];
 
                         continue;
@@ -42,7 +48,12 @@ class GcashEmailParser
                 'reference_number' => $reference[0],
                 'amount' => (float) str_replace(',', '', $amount[1]),
                 'payment_date' => now(),
-                'source_data' => ['placeholder_format' => true, 'raw_line' => $line],
+                'source_data' => [
+                    'source' => 'email',
+                    'placeholder_format' => true,
+                    'payment_date_provided' => false,
+                    'raw_line' => $line,
+                ],
             ];
         }
 

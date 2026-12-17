@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\WaterRateRequest;
 use App\Models\ConsumerClassification;
 use App\Models\WaterRate;
-use App\Services\SensitiveTotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -24,30 +23,21 @@ class WaterRateController extends Controller
         ]);
     }
 
-    public function store(WaterRateRequest $request, SensitiveTotpService $totp): RedirectResponse
+    public function store(WaterRateRequest $request): RedirectResponse
     {
         Gate::authorize('create', WaterRate::class);
 
-        if (! $totp->verify($request->user(), $request->string('totp_code')->toString(), 'change-water-rate')) {
-            return back()->withErrors(['totp_code' => 'The authentication code is invalid or has already been used.']);
-        }
-
-        $data = $request->safe()->except(['totp_code']);
-        $rate = WaterRate::create($data);
+        $rate = WaterRate::create($request->validated());
         activity()->causedBy($request->user())->performedOn($rate)->event('created')->log('Super Admin changed water rate');
 
         return back()->with('success', 'Water rate created successfully.');
     }
 
-    public function update(WaterRateRequest $request, WaterRate $waterRate, SensitiveTotpService $totp): RedirectResponse
+    public function update(WaterRateRequest $request, WaterRate $waterRate): RedirectResponse
     {
         Gate::authorize('update', $waterRate);
 
-        if (! $totp->verify($request->user(), $request->string('totp_code')->toString(), 'change-water-rate')) {
-            return back()->withErrors(['totp_code' => 'The authentication code is invalid or has already been used.']);
-        }
-
-        $waterRate->update($request->safe()->except(['totp_code']));
+        $waterRate->update($request->validated());
 
         return back()->with('success', 'Water rate updated successfully.');
     }

@@ -12,7 +12,11 @@ use InvalidArgumentException;
 
 class BillingService
 {
-    public function __construct(private readonly RateCalculator $rateCalculator) {}
+    public function __construct(
+        private readonly RateCalculator $rateCalculator,
+        private readonly HouseholdCreditService $creditService,
+        private readonly HouseholdStatusService $householdStatusService,
+    ) {}
 
     public function generate(BillingPeriod $period, ?array $householdIds = null): int
     {
@@ -38,21 +42,26 @@ class BillingService
                         continue;
                     }
 
-                    $amount = $this->rateCalculator->calculate(
+                    $rateBreakdown = $this->rateCalculator->calculateWithBreakdown(
                         $household,
                         (float) $reading->consumption,
                         $period->period_start,
                     );
 
-                    Bill::create([
+                    $bill = Bill::create([
                         'household_id' => $household->id,
                         'billing_period_id' => $period->id,
                         'meter_reading_id' => $reading->id,
                         'consumption' => $reading->consumption,
-                        'amount' => $amount,
+                        'amount' => $rateBreakdown['amount'],
+                        'rate_breakdown' => $rateBreakdown,
                         'due_date' => $period->due_date,
                         'status' => 'unpaid',
                     ]);
+
+                    if ($this->creditService->applyToBill($bill) > 0) {
+                        $this->householdStatusService->recompute($household);
+                    }
 
                     $generated++;
                 }

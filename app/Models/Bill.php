@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -25,12 +24,18 @@ class Bill extends Model
 
     protected $fillable = [
         'household_id', 'billing_period_id', 'meter_reading_id', 'consumption',
-        'amount', 'due_date', 'status', 'paid_at',
+        'amount', 'rate_breakdown', 'due_date', 'status', 'paid_at',
     ];
 
     protected function casts(): array
     {
-        return ['consumption' => 'decimal:2', 'amount' => 'decimal:2', 'due_date' => 'date', 'paid_at' => 'datetime'];
+        return [
+            'consumption' => 'decimal:2',
+            'amount' => 'decimal:2',
+            'due_date' => 'date',
+            'paid_at' => 'datetime',
+            'rate_breakdown' => 'array',
+        ];
     }
 
     public function household(): BelongsTo
@@ -53,13 +58,36 @@ class Bill extends Model
         return $this->hasMany(PaymentProof::class);
     }
 
-    public function electronicConfirmation(): HasOne
+    public function electronicConfirmations(): HasMany
     {
-        return $this->hasOne(ElectronicConfirmation::class);
+        return $this->hasMany(ElectronicConfirmation::class);
     }
 
     public function gcashPayments(): HasMany
     {
         return $this->hasMany(GcashPayment::class);
+    }
+
+    public function paymentAllocations(): HasMany
+    {
+        return $this->hasMany(BillPaymentAllocation::class);
+    }
+
+    public function paidAmount(): float
+    {
+        if ($this->relationLoaded('paymentAllocations')) {
+            return round((float) $this->paymentAllocations->sum('amount'), 2);
+        }
+
+        if (array_key_exists('paid_amount', $this->getAttributes())) {
+            return round((float) $this->getAttribute('paid_amount'), 2);
+        }
+
+        return round((float) $this->paymentAllocations()->sum('amount'), 2);
+    }
+
+    public function outstandingBalance(): float
+    {
+        return max(0, round((float) $this->amount - $this->paidAmount(), 2));
     }
 }

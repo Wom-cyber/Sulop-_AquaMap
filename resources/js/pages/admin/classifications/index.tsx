@@ -2,6 +2,9 @@ import { Form, Head } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/page-header';
+import { Card } from '@/components/ui/card';
+import { ResponsiveTable } from '@/components/responsive-table';
 
 type Classification = { id: number; name: string; slug: string; is_active: boolean };
 
@@ -9,8 +12,8 @@ export default function ClassificationsIndex({ classifications }: { classificati
     return (
         <div className="space-y-6 p-4">
             <Head title="Consumer Classifications" />
-            <h1 className="text-2xl font-bold text-sulop-red-500">Consumer Classifications</h1>
-            <section className="rounded-lg border-t-4 border-sulop-gold-400 bg-white p-5 dark:bg-gray-900">
+            <PageHeader title="Consumer Classifications" description="Configure residential, commercial, industrial, and institutional groups." />
+            <Card className="p-5">
                 <Form action="/admin/classifications" method="post" className="grid gap-3 md:grid-cols-4">
                     {({ errors, processing }) => <>
                         <div><Label>Name</Label><Input name="name" required /></div>
@@ -20,11 +23,8 @@ export default function ClassificationsIndex({ classifications }: { classificati
                         {Object.values(errors).map((error) => <p key={error} className="text-sm text-red-600">{error}</p>)}
                     </>}
                 </Form>
-            </section>
-            <table className="w-full overflow-hidden rounded-lg bg-white text-sm dark:bg-gray-900">
-                <thead className="bg-sulop-gold-50"><tr><th className="p-3 text-left">Name</th><th>Slug</th><th>Status</th></tr></thead>
-                <tbody>{classifications.map((item) => <tr key={item.id} className="border-t"><td className="p-3">{item.name}</td><td>{item.slug}</td><td>{item.is_active ? 'Active' : 'Inactive'}</td></tr>)}</tbody>
-            </table>
+            </Card>
+            <ResponsiveTable rows={classifications} searchableKeys={['name', 'slug']} searchPlaceholder="Search classifications" columns={[{ key: 'name', label: 'Name', sortable: true }, { key: 'slug', label: 'Slug', sortable: true }, { key: 'is_active', label: 'Status', render: (row) => row.is_active ? 'Active' : 'Inactive' }]} />
         </div>
     );
 }

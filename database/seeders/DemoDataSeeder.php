@@ -70,8 +70,10 @@ class DemoDataSeeder extends Seeder
                 'reference_number' => sprintf('SUL-%s-%06d', $barangay->code, $index),
                 'qr_token' => (string) Str::uuid(),
                 'address' => "{$purok->name}, {$barangay->name}",
-                'latitude' => 6.3039 + (($index % 10) - 5) * 0.002,
-                'longitude' => 125.3278 + (($index % 12) - 6) * 0.002,
+                'latitude' => config("aquamap.map.barangay_centers.{$barangay->name}.lat")
+                    + fake()->randomFloat(6, -0.0007, 0.0007),
+                'longitude' => config("aquamap.map.barangay_centers.{$barangay->name}.lng")
+                    + fake()->randomFloat(6, -0.0007, 0.0007),
                 'status' => 'unpaid',
                 'status_computed_at' => now(),
             ]);

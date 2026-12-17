@@ -15,7 +15,7 @@ current application URL.
 
 - Sign in with issued email/password
 - First-login password change
-- Staff TOTP setup and challenge
+- Staff TOTP setup and one-time initial verification; later logins use password only
 - Forgot-password process
 - Logout and session timeout
 - Account suspension or inactivity handling
@@ -27,12 +27,14 @@ current application URL.
 3. Bill detail and GCash payment instructions
 4. Household reference number and QR
 5. Uploading a JPG/PNG receipt (5 MB limit)
-6. Understanding `unpaid`, `pending_verification`, and `paid`
-7. Consumption history
-8. Electronic Payment Confirmations
-9. Service request submission and status monitoring
-10. Announcements and notifications
-11. Change password
+6. Understanding `unpaid`, `pending_verification`, `partially_paid`, and `paid`
+7. Paying part of a bill and checking the remaining balance
+8. Understanding household credit from an overpayment and how it applies to future bills
+9. Consumption history
+10. Electronic Payment Confirmations
+11. Service request submission and status monitoring
+12. Announcements and notifications
+13. Change password
 
 ## 4. Water Staff/Admin manual
 
@@ -44,9 +46,9 @@ current application URL.
 6. Batch meter readings
 7. Billing-period bill generation
 8. Payment proof review
-9. GCash text/.eml/spreadsheet import
-10. Matched, mismatch, and unknown-reference review
-11. Fresh-TOTP payment confirmation
+9. GCash `.eml` email import
+10. Matched, partial-payment, overpayment, mismatch, and unknown-reference review
+11. Confirm GCash allocations using fresh TOTP
 12. Payment map and status legend
 13. Overdue notices and disconnection review
 14. Households at Risk and reminder action
@@ -66,12 +68,12 @@ current application URL.
 7. Status thresholds
 8. Login attempt and session timeout settings
 9. Audit log review
-10. TOTP setup requirements
+10. TOTP setup and one-time initial verification
 
 ## 6. Troubleshooting
 
 - Forgot password or locked account
-- Invalid TOTP
+- Initial TOTP verification
 - Upload rejected
 - GCash payment not matched
 - Report export fails

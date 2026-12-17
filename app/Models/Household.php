@@ -35,9 +35,11 @@ class Household extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'status_computed_at' => 'datetime',
+            'trashed_with_consumer_at' => 'datetime',
         ];
     }
 
+    /** @return BelongsTo<Consumer, $this> */
     public function consumer(): BelongsTo
     {
         return $this->belongsTo(Consumer::class);
@@ -56,6 +58,11 @@ class Household extends Model
     public function bills(): HasMany
     {
         return $this->hasMany(Bill::class);
+    }
+
+    public function creditTransactions(): HasMany
+    {
+        return $this->hasMany(HouseholdCreditTransaction::class);
     }
 
     public function meterReadings(): HasMany

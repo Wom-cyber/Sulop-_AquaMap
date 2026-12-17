@@ -50,14 +50,33 @@ Use MySQL 8 for production-like behavior. PHPUnit uses SQLite in memory.
 
 ## Core business rules
 
-- Bill status progression: `unpaid -> pending_verification -> paid`
+- Bills retain their original amount. Confirmed payment allocations determine the remaining balance.
+- Bill statuses include `unpaid`, `pending_verification`, `partially_paid`, and `paid`.
 - A screenshot upload only creates pending verification.
-- Only staff confirmation of a matched GCash payment marks a bill paid.
+- Only staff confirmation of a matched, partial, or excess GCash payment creates allocations; TOTP is required.
+- Imported GCash amounts include the consumer's total charge. The configured service fee is deducted before matching and allocation, including for partial payments.
+- Confirmed water-payment amounts apply to the oldest outstanding bills first. Amounts above all bill balances become household credit for future bills.
+- Household credit is an append-only ledger and is applied automatically when a new bill is generated.
+- The service fee is excluded from bill allocations and account credit, and is recorded separately on the electronic confirmation.
 - Household status precedence is implemented by `HouseholdStatusService`.
 - Water rates are read from database tables, never hardcoded.
 - Household QR URLs use random UUID tokens.
 - Receipt screenshots remain in private storage.
 - Consumers can only access their own records.
+- Consumer portal access requires `consumers.account_verified_at`; submissions
+  are checked against existing consumer, classification, and service-address
+  records by `WaterAccountVerificationService`. Mismatches remain locked and
+  are recorded for Super Admin review.
+- Verification history is stored in `consumer_account_verifications`.
+  Super Admins can approve/reject review requests and unlink accounts from the
+  Water Account Verification page; decisions require a reason and are audited.
+- Super Admins can deactivate users without deleting their history, or move
+  users to the user Trash. Restored users remain inactive until explicitly
+  activated. Staff and Super Admins confirm TOTP during setup or at their first
+  challenge; later logins use the password only.
+- The Users Management page can filter and sort users server-side. Consumer
+  password resets from that page return a one-time temporary password that must
+  be shared securely with the consumer.
 
 ## Adding a feature
 
@@ -135,7 +154,11 @@ The command requires Python and `ml/output/best_model.joblib`.
 - Never commit `.env`, keys, credentials, or backup files.
 - Keep private receipt storage outside public directories.
 - Preserve policy and role checks on every controller action.
-- Use fresh TOTP for payment confirmation, role changes, and rate changes.
+- Protect payment confirmation, role changes, and rate changes with role
+  authorization and audit logging. These actions do not request a fresh TOTP.
+- One-time TOTP verification means later staff sign-ins use password only. This
+  is a deliberate reduction from repeated two-factor protection and should be
+  reviewed before production deployment.
 - Keep CSRF protection enabled.
 - Use HTTPS and secure session cookies in production.
 - Review audit logs and failed queue jobs.

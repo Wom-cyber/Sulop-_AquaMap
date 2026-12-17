@@ -14,12 +14,21 @@ class ElectronicConfirmation extends Model
 
     protected $fillable = [
         'bill_id', 'gcash_payment_id', 'confirmation_number',
-        'amount', 'confirmed_at', 'confirmed_by',
+        'amount', 'imported_amount', 'applied_amount', 'credit_amount', 'service_fee_amount',
+        'remaining_balance', 'confirmed_at', 'confirmed_by',
     ];
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'confirmed_at' => 'datetime'];
+        return [
+            'amount' => 'decimal:2',
+            'imported_amount' => 'decimal:2',
+            'applied_amount' => 'decimal:2',
+            'credit_amount' => 'decimal:2',
+            'service_fee_amount' => 'decimal:2',
+            'remaining_balance' => 'decimal:2',
+            'confirmed_at' => 'datetime',
+        ];
     }
 
     public function bill(): BelongsTo

@@ -24,7 +24,12 @@ class StoreHouseholdRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'consumer_id' => ['required', 'integer', Rule::exists('consumers', 'id')],
+            'consumer_id' => [
+                'required',
+                'integer',
+                Rule::exists('consumers', 'id')->whereNull('deleted_at'),
+                Rule::unique('households', 'consumer_id')->whereNull('deleted_at'),
+            ],
             'barangay_id' => ['required', 'integer', Rule::exists('barangays', 'id')],
             'purok_id' => ['required', 'integer', Rule::exists('puroks', 'id')],
             'address' => ['nullable', 'string', 'max:255'],

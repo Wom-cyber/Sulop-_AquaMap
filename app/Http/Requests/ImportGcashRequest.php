@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ImportGcashRequest extends FormRequest
 {
@@ -24,10 +23,7 @@ class ImportGcashRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email_text' => ['nullable', 'string', 'max:100000'],
-            'email_file' => ['nullable', 'file', 'mimes:eml,txt', 'max:10240'],
-            'payment_file' => ['nullable', 'file', 'mimes:csv,xls,xlsx', 'max:10240'],
-            'source' => ['required', Rule::in(['paste', 'eml', 'spreadsheet'])],
+            'email_file' => ['required', 'file', 'mimes:eml', 'max:10240'],
         ];
     }
 }

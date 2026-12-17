@@ -11,10 +11,14 @@ use Illuminate\Support\Facades\Storage;
 
 class PaymentProofService
 {
+    public function __construct(
+        private readonly HouseholdStatusService $householdStatusService,
+    ) {}
+
     public function upload(Bill $bill, User $user, UploadedFile $file): PaymentProof
     {
-        if (! in_array($bill->status, ['unpaid', 'pending_verification'], true)) {
-            throw new \DomainException('A payment proof can only be uploaded for an unpaid or pending bill.');
+        if (! in_array($bill->status, ['unpaid', 'partially_paid', 'pending_verification'], true)) {
+            throw new \DomainException('A payment proof can only be uploaded for an outstanding or pending bill.');
         }
 
         return DB::transaction(function () use ($bill, $user, $file) {
@@ -31,6 +35,7 @@ class PaymentProofService
             ]);
 
             $bill->update(['status' => 'pending_verification']);
+            $this->householdStatusService->recompute($bill->household()->firstOrFail());
 
             activity()
                 ->causedBy($user)

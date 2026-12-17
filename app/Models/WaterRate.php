@@ -34,6 +34,7 @@ class WaterRate extends Model
         return $this->belongsTo(ConsumerClassification::class, 'classification_id');
     }
 
+    /** @return HasMany<WaterRateTier, $this> */
     public function tiers(): HasMany
     {
         return $this->hasMany(WaterRateTier::class);

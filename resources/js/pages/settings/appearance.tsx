@@ -2,13 +2,14 @@ import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
 import { edit as editAppearance } from '@/routes/appearance';
+import { PageHeader } from '@/components/page-header';
 
 export default function Appearance() {
     return (
         <>
             <Head title="Appearance settings" />
 
-            <h1 className="sr-only">Appearance settings</h1>
+            <PageHeader title="Appearance settings" description="Choose light, dark, or system appearance." />
 
             <div className="space-y-6">
                 <Heading

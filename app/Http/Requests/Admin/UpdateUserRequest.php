@@ -28,7 +28,6 @@ class UpdateUserRequest extends FormRequest
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'role' => ['sometimes', 'required', Rule::in(['super_admin', 'staff', 'consumer'])],
             'account_status' => ['sometimes', 'required', Rule::in(['active', 'inactive', 'suspended'])],
-            'totp_code' => ['required', 'digits:6'],
         ];
     }
 }

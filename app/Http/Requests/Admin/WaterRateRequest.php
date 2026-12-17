@@ -30,7 +30,6 @@ class WaterRateRequest extends FormRequest
             'minimum_cubic_meters' => ['required', 'integer', 'min:0'],
             'excess_rate' => ['required', 'numeric', 'min:0'],
             'is_active' => ['required', 'boolean'],
-            'totp_code' => ['required', 'digits:6'],
         ];
     }
 }

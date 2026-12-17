@@ -3,21 +3,17 @@
 namespace App\Services;
 
 use App\Models\Household;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
 
 class HouseholdQrService
 {
+    public function __construct(private readonly QrCodeService $qrCodeService) {}
+
     public function svg(Household $household): string
     {
-        $url = route('household.public', ['token' => $household->qr_token]);
-        $renderer = new ImageRenderer(
-            new RendererStyle(300),
-            new SvgImageBackEnd,
-        );
+        $url = $this->qrCodeService->urlForRoute('household.public', [
+            'token' => $household->qr_token,
+        ]);
 
-        return (new Writer($renderer))->writeString($url);
+        return $this->qrCodeService->svg($url);
     }
 }

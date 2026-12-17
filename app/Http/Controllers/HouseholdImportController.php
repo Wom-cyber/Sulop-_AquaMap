@@ -146,7 +146,7 @@ class HouseholdImportController extends Controller
         return response()->streamDownload(function () {
             $handle = fopen('php://output', 'wb');
             fputcsv($handle, ['name', 'email', 'barangay', 'purok', 'classification', 'latitude', 'longitude']);
-            fputcsv($handle, ['Juan Dela Cruz', 'juan@example.com', 'Poblacion', 'Purok 1', 'Residential', '6.3039', '125.3278']);
+            fputcsv($handle, ['Juan Dela Cruz', 'juan@example.com', 'Poblacion', 'Purok 1', 'Residential', '6.5981408', '125.3448375']);
             fclose($handle);
         }, 'sulop_household_import_template.csv', ['Content-Type' => 'text/csv']);
     }

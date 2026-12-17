@@ -30,4 +30,9 @@ class SuperAdminPolicy
     {
         return $user->hasRole('super_admin');
     }
+
+    public function restore(User $user, mixed $model): bool
+    {
+        return $user->hasRole('super_admin');
+    }
 }

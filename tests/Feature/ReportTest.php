@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Barangay;
 use App\Models\Bill;
+use App\Models\BillPaymentAllocation;
 use App\Models\BillingPeriod;
 use App\Models\Consumer;
 use App\Models\ConsumerClassification;
+use App\Models\ElectronicConfirmation;
 use App\Models\GcashPayment;
 use App\Models\Household;
 use App\Models\PaymentProof;
@@ -122,6 +124,45 @@ class ReportTest extends TestCase
         $rows = app(ReportService::class)->data('verification_time', []);
 
         $this->assertSame(['2026-12', 1, 4.0, 0.17], $rows[0]);
+    }
+
+    public function test_billing_and_payment_reports_distinguish_bill_balance_and_payment_credit(): void
+    {
+        $fixture = $this->staffAndFixture();
+        $fixture['bill']->update(['status' => 'partially_paid', 'paid_at' => null]);
+        $payment = GcashPayment::create([
+            'reference_number' => $fixture['household']->reference_number,
+            'amount' => 375,
+            'payment_date' => '2026-12-01 12:00:00',
+            'match_status' => 'matched',
+            'bill_id' => $fixture['bill']->id,
+            'staff_confirmed_at' => '2026-12-01 14:00:00',
+        ]);
+        ElectronicConfirmation::create([
+            'bill_id' => $fixture['bill']->id,
+            'gcash_payment_id' => $payment->id,
+            'confirmation_number' => 'EPC-REPORT-000001',
+            'amount' => 360,
+            'imported_amount' => 375,
+            'applied_amount' => 300,
+            'credit_amount' => 60,
+            'service_fee_amount' => 15,
+            'remaining_balance' => 60,
+            'confirmed_at' => '2026-12-01 14:00:00',
+            'confirmed_by' => $fixture['staff']->id,
+        ]);
+        BillPaymentAllocation::create([
+            'bill_id' => $fixture['bill']->id,
+            'gcash_payment_id' => $payment->id,
+            'source_type' => 'gcash',
+            'amount' => 300,
+        ]);
+
+        $billingRows = app(ReportService::class)->data('billing', []);
+        $paymentRows = app(ReportService::class)->data('payments', []);
+
+        $this->assertSame([360.0, 300.0, 60.0], array_slice($billingRows[0], 4, 3));
+        $this->assertSame([375.0, 360.0, 300.0, 60.0, 15.0], array_slice($paymentRows[0], 1, 5));
     }
 
     public function test_pdf_and_excel_exports_are_downloadable(): void

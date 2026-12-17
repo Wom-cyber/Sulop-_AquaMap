@@ -16,7 +16,7 @@ export default function ChangePasswordRequired() {
             >
                 {({ errors, processing }) => (
                     <>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-muted-foreground">
                             Create a new password before continuing.
                         </p>
                         <div className="grid gap-2">
@@ -28,7 +28,7 @@ export default function ChangePasswordRequired() {
                             <Label htmlFor="password_confirmation">Confirm password</Label>
                             <PasswordInput id="password_confirmation" name="password_confirmation" required autoComplete="new-password" />
                         </div>
-                        <Button type="submit" className="w-full bg-sulop-green-500 text-white" disabled={processing}>
+                        <Button type="submit" variant="secondary" className="w-full" loading={processing} disabled={processing}>
                             Save new password
                         </Button>
                     </>

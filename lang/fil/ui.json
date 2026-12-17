@@ -1,0 +1,16 @@
+{
+  "home": "Home",
+  "bills": "Mga Bill",
+  "pay": "Magbayad",
+  "requests": "Mga Kahilingan",
+  "profile": "Profile",
+  "current_bill": "Kasalukuyang bill",
+  "due_date": "Petsa ng bayad",
+  "how_to_pay": "Paano Magbayad sa GCash",
+  "receipt_received": "Natanggap ang resibo. Nakabinbin ang bayad para sa verification. Aabisuhan ka kapag kumpirmado.",
+  "reference_number": "Household reference number",
+  "copy": "Kopyahin",
+  "upload_receipt": "I-upload ang resibo",
+  "no_data": "Walang impormasyon sa ngayon.",
+  "try_again": "Subukan muli"
+}
